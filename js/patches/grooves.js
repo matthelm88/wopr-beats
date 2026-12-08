@@ -880,7 +880,8 @@
       .ap{font-style:normal;color:var(--amber);margin-left:5px}
       .ltop{height:max(40px,6cqh)}
       .ltop .btn{flex:0 0 auto;padding:0 12px}
-      .ltop .lback{flex:1 1 auto;text-align:left}
+      .ltop .lback{flex:0 0 auto;text-align:left;padding:0 10px}
+      .ltop [data-act="svopen"]{flex:1 1 auto;padding:0 8px;white-space:nowrap;overflow:hidden}
       #lpos{flex:none;align-self:center;font-family:var(--f-display);color:var(--dim);font-size:clamp(14px,2.6cqh,18px);padding:0 4px}
       #lname{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(28px,5.6cqh,40px);line-height:1;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       #lmeta{margin:0;font-family:var(--f-display);color:var(--dim);font-size:clamp(14px,2.5cqh,18px);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -926,6 +927,7 @@
         <div id="lgroove" hidden>
           <div class="row ltop">
             <button class="btn lback" data-act="lback" aria-label="Back to the list">◄ LIST</button>
+            <button class="btn" data-act="svopen" aria-label="Open the full step view of what is playing">FULL VIEW</button>
             <span id="lpos"></span>
             <button class="btn" data-act="lstep" data-v="-1" aria-label="Previous groove">▲</button>
             <button class="btn" data-act="lstep" data-v="1" aria-label="Next groove">▼</button>

@@ -3,7 +3,7 @@
    - every drum sound named on the left, its hits across 16 numbered steps (tap a step to add or remove it)
    - under it the bass line as a step sequencer: one row per note it uses, with holds, accents and slides
      (tap to add or remove a bass note), and the notes written out
-   Open it with FULL VIEW on the MACHINE tab (next to EDITING) or on PO VIEW. ◄ ► step through the patterns.
+   Open it with FULL VIEW on the MACHINE tab (next to EDITING), on PO VIEW, or on a groove's page in LIB. MUTE BASS silences the bass (v41). ◄ ► step through the patterns.
    The playhead runs across it while the beat plays. It is a page of its own (ui.tab = 'steps') with no tab button.
    Drag to paint (v40): on any step grid (FULL VIEW, the MACHINE pads, the BASS grid) press a step and drag along the row.
    If the first step was empty, every step you pass turns on; if it was on, they turn off.
@@ -69,11 +69,16 @@
       notes.push(`<b>${i + 1}</b> ${nn(b + o)}${B.a[j] > 0 ? '!' : ''}${B.a[j] < 0 ? '(soft)' : ''}${B.g[j] > 1 ? ' ×' + B.g[j] : ''}${has(B.n[j + 1]) && B.s[j + 1] && j + 1 < off + 16 ? '~' : ''}`);
     }
     $('#svBassHead').innerHTML = `BASS · ${NOTE[B.key]} · ${notes.length} NOTE${notes.length === 1 ? '' : 'S'}${S.locks.bass ? ' · LOCKED' : ''}`;
+    const muted = (ui.bassHear || 'mix') === 'mute';
+    const mb = $('#svMute'); mb.classList.toggle('on', muted); mb.setAttribute('aria-pressed', String(muted));
+    mb.textContent = muted ? 'BASS MUTED' : 'MUTE BASS';
+    bw.classList.toggle('muted', muted);
     $('#svNotes').innerHTML = notes.length ? notes.join(' · ') + '<br><i>! accent · (soft) ghost · ×2 hold 2 steps · ~ slide into the next note</i>' : 'NO BASS NOTES ON THIS PATTERN · TAP A STEP TO ADD ONE ON THE ROOT, OR USE THE BASS TAB FOR OTHER NOTES';
   }
 
   Object.assign(A, {
     svopen(){ A.tab('steps'); },
+    svmute(){ ui.bassHear = (ui.bassHear || 'mix') === 'mute' ? 'mix' : 'mute'; log(ui.bassHear === 'mute' ? 'BASS MUTED' : 'BASS ON'); render(); },   // same switch as HEAR on the BASS tab
     svback(){ const t = ui.stack && ui.stack.length ? ui.stack.pop() : 'machine'; ui.tab = t === 'steps' ? 'machine' : t; render(); },
     svpage(v){
       const n = S.len / 16; ui.page = (ui.page + (+v) + n) % n;
@@ -149,6 +154,9 @@
       .cell.on.gh{opacity:.5}
       #svBassWrap{flex:1 1 42%;min-height:0;display:flex;flex-direction:column;gap:.6cqh;border-top:1px dashed var(--line);padding-top:.8cqh}
       #svBassWrap[hidden]{display:none}
+      .svbh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      #svMute{flex:none;padding:2px 10px;min-height:0;font-size:clamp(13px,2.3cqh,16px);letter-spacing:.06em}
+      #svBassWrap.muted #svBass{opacity:.35}
       #svBassHead{margin:0;font-family:var(--f-display);color:var(--amber);font-size:clamp(14px,2.5cqh,17px);letter-spacing:.14em}
       #svBass{flex:1 1 auto;min-height:0}
       #svNotes{margin:0;flex:none;max-height:9cqh;overflow-y:auto;font-size:clamp(12px,2.2cqh,15px);line-height:1.35}
@@ -170,7 +178,7 @@
         </div>
         <div class="svgrid" id="svDrums" aria-label="Drum steps"></div>
         <div id="svBassWrap">
-          <p id="svBassHead"></p>
+          <div class="svbh"><p id="svBassHead"></p><button class="btn" id="svMute" data-act="svmute" aria-pressed="false">MUTE BASS</button></div>
           <div class="svgrid" id="svBass" aria-label="Bass steps"></div>
           <p class="note" id="svNotes"></p>
         </div>
