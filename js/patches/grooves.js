@@ -134,7 +134,7 @@
   const JAZZ = 0, SOUL = 1, HAND = 2;
   /* tame the metal (v32): square-wave cymbals, jingles and bells in the world kits play as triangles, a little quieter,
      and FM bells are less bright. Kits that already chose their own wave keep it. */
-  KITS.funk.slice(ROOT0).forEach(k => IDS.forEach(id => (k[id].L || []).forEach(l => {
+  KITS.funk.slice(ROOT0).forEach(k => IDS.forEach(id => ((k[id] && k[id].L) || []).forEach(l => {
     if (l.t === 'metal' && !l.w){ l.w = 'triangle'; l.v *= .8; }
     if (l.t === 'fm'){ l.idx *= .6; l.v *= .85; }
   })));
@@ -479,7 +479,7 @@
     for (let i = 0; i < a.length; i += 3) out.push(a[i], a[i + 1] || 0, a[i + 2] || 0, 0);   // 3 triplets, then the empty 4th step
     return out;
   }
-  const TK = {kick:'k', snare:'s', chat:'h', ohat:'o', perc:'p'};
+  const TK = {kick:'k', snare:'s', chat:'h', ohat:'o', perc:'p', tom:'T', crash:'C'};   // T, C: capitals, as hosts already use t and c for other things
   function bars(g){
     const lens = Object.values(g.pat).filter(Boolean).map(s => s.length);
     const tri = !!g.tri1 || lens.every(n => n % 12 === 0 && n % 16 !== 0);   // tri1: a written-out triplet phrase whose length also divides by 16
@@ -546,6 +546,7 @@
   /* ---------- putting a groove into the machine ----------
      Goes through generate() so the bass, the song and the history update exactly as they do for NEW BEAT. */
   function install(pages, vary, fill){
+    pages.forEach(pg => lanes(pg, 16));   // crossbred bars are built lane by lane: give them TOMS and CRASH
     const n = S.len / 16, M = blank(S.len);
     for (let p = 0; p < n; p++){ const pg = pages[p % pages.length]; IDS.forEach(id => M[id].splice(p * 16, 16, ...pg[id])); }
     if (vary) for (let p = pages.length; p < n; p++) mutate(M, 1 + Math.round(chaos() * 2), p * 16, p * 16 + 16);
@@ -753,8 +754,9 @@
       if (str !== undefined){ const a = parse(str, tri); for (let i = from; i < 16; i++) f[id][i] = a[i]; }
       else if ((tp.clear || '').includes(k) || (hands && (k === 'h' || k === 'o'))) for (let i = from; i < 16; i++) f[id][i] = 0;
     });
-    return f;
+    return typeof fillToms === 'function' ? fillToms(pg, f, famOf(g), seeded(hashId(g.id)), tri) : f;   // v44: toms (fills.js)
   }
+  const seeded = n => () => ((n = (n * 1103515245 + 12345) >>> 0) / 4294967296);
   function phrase(g){
     const n = phraseBars(g), B = g.bars;
     if (n === B.length) return {pages:B.map(clone), fill:null};
@@ -811,7 +813,8 @@
     for (let i = 0; i < S.len; i++) TRACKS.forEach(tr => {
       const v = S.main[tr.id][i]; if (!v) return;
       const tk = i * st + (tri ? Math.round(TRI_OFF[i % 4] * st) : 0);
-      ev.push({tick:tk, on:1, note:tr.note, vel:v < 1 ? 45 : 100}, {tick:tk + 12, on:0, note:tr.note});
+      const note = tr.id === 'tom' ? TOM_NOTES[tomLevel(S.main.tom, i)] : tr.note;   // toms: high, mid, low tom notes
+      ev.push({tick:tk, on:1, note, vel:v < 1 ? 45 : 100}, {tick:tk + 12, on:0, note});
     });
     ev.sort((a, b) => a.tick - b.tick || a.on - b.on);
     const mpq = Math.round(60000000 / S.tempo);

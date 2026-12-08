@@ -7,6 +7,7 @@ const PATCHES = [
   'bass.js',             // BASS tab: bass lines that match the style and follow the kick
   'arrange.js',          // SONG tab: intro, rise, main, outro, finish from the beat, with FM-1, PO and MIDI exports
   'grooves.js',          // LIB tab: world groove library, CROSSBREED into dance styles, triplet feel, ghost notes
+  'fills.js',            // TOMS and CRASH lanes: fills move snare hits onto the toms and land on a crash
   'stepview.js',         // FULL VIEW: one pattern's drum and bass steps on a page of their own
   'layout.js',           // five tabs: BEAT (PADS · GRID · BASS · PO views), LIB, SONG, PERFORM, OUT; STYLE and KIT menus; ? guide
   // 'example-patch.js',

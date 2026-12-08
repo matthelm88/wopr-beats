@@ -55,7 +55,7 @@
     try {
       const o = JSON.parse(str);
       return o && GENRES[o.genre] && [16,32,48,64,80,96,112,128].includes(o.len)
-        && o.main && IDS.every(id => Array.isArray(o.main[id]) && o.main[id].length === o.len);
+        && o.main && ['kick','snare','chat','ohat','perc'].every(id => Array.isArray(o.main[id]) && o.main[id].length === o.len);   // TOMS and CRASH are filled in on load
     } catch(_){ return false; }
   }
   function readFile(f){

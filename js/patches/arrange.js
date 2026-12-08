@@ -274,7 +274,7 @@
     const T = tl(), total = totalOf(T), st = 24, dr = [], bs = [], B = S.bass;
     T.forEach(e => { for (let r = 0; r < e.reps; r++) for (let i = 0; i < e.len; i++){
       const tk = (e.start + r * e.len + i) * st, P = e.P;
-      TRACKS.forEach(t => { if (P.d[t.id][i]) dr.push({tick:tk, on:1, note:t.note, vel:100}, {tick:tk + 12, on:0, note:t.note}); });
+      TRACKS.forEach(t => { if (!P.d[t.id][i]) return; const note = t.id === 'tom' ? TOM_NOTES[tomLevel(P.d.tom, i)] : t.note; dr.push({tick:tk, on:1, note, vel:100}, {tick:tk + 12, on:0, note}); });
       if (!B || !has(P.b.n[i])) continue;
       const nx = (i + 1) % e.len, glide = P.b.s[nx] && has(P.b.n[nx]) && P.b.n[nx] !== P.b.n[i];
       const len = glide ? st + 3 : Math.max(6, Math.round((P.b.g[i] || 1) * st * .9)), note = baseOf(B) + P.b.n[i];
