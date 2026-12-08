@@ -10,11 +10,14 @@ function touchHistory(){ if (hi >= 0) H[hi] = snap(); }
 function restore(j){
   const o = JSON.parse(j);
   ['genre','kit','defcon','len','tempo','swing','main'].forEach(k => { if (o[k] !== undefined) S[k] = o[k]; });
+  lanes(S.main, S.len);
   S.base = o.base || o.fills || {};
+  Object.values(S.base).forEach(pg => lanes(pg, 16));
   S.roles = o.roles || Object.fromEntries(Object.keys(o.fills || {}).map(k => [k, 'FILL']));
   S.auto = Array.isArray(o.auto) && o.auto.length === S.len ? o.auto : null;   // recorded punch-in effects
   S.bass = o.bass && Array.isArray(o.bass.n) && o.bass.n.length === S.len ? o.bass : null;   // bass line (bass.js patch); none = a new one is rolled
   S.song = o.song && o.song.v === 1 && o.song.pat ? o.song : null;   // song arrangement (arrange.js patch); none = a new one is built
+  if (S.song) Object.values(S.song.pat).forEach(P => { if (P && P.d) lanes(P.d, P.len); });
   if (ui.page >= S.len / 16) ui.page = 0;
   render();
 }

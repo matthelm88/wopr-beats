@@ -2,15 +2,15 @@
    Playback clock: plays steps, applies punch-in effects, moves the playhead.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */
-let playing = false, timer = null, nextT = 0, gstep = 0, vq = [], cur = null;
+let playing = false, timer = null, nextT = 0, gstep = 0, vq = [], cur = null, hitIdx = -1;   // hitIdx: the step being played, in the S.main being played
 const stepDur = () => 60 / S.tempo / 4;
 function playStep(idx, t){
   const P = S.main;
-  if (ui.poSolo){ if (monoAt(P, idx) === ui.poSolo) VOICE[ui.poSolo](t); return; }
+  if (ui.poSolo){ if (monoAt(P, idx) === ui.poSolo){ hitIdx = idx; try { VOICE[ui.poSolo](t); } finally { hitIdx = -1; } } return; }
   let hits = IDS.filter(id => P[id][idx]);
   if (IDS.some(id => ui.solo[id])) hits = hits.filter(id => ui.solo[id]);
   if (ui.mono && hits.length) hits = [MONO_ORDER.find(m => hits.includes(m))];
-  hits.forEach(id => VOICE[id](t));
+  hitIdx = idx; try { hits.forEach(id => VOICE[id](t)); } finally { hitIdx = -1; }
 }
 
 function tick(){

@@ -128,4 +128,29 @@ const KITS = {
      perc: {L:[{t:'fm', c:880, m:440, idx:2, dec:.15, v:.4}]}},
   ],
 };
-const kit = () => { const ks = KITS[S.genre]; return ks[(S.kit || 0) % ks.length]; };
+/* toms and crash (v44), built for any kit that has none, voiced from its kick and hats: driven kits get driven toms,
+   bit-crushed kits crushed ones. Toms are one drum played at three pitches (TOM_PITCH). */
+const FILL_VOICE = {
+  bigbeat:{f:150, dec:.42, sub:1}, idm:{f:190, dec:.2, crushK:1}, industrial:{f:135, dec:.38, metal:1},
+  junk:{f:120, dec:.5, pipe:1}, punk:{f:160, dec:.32}, funk:{f:175, dec:.28},
+};
+function fillDrums(k, g){
+  if (k.tom && k.crash) return k;
+  const nm = k.name || '', jazz = /JAZZ|BEBOP|BRUSHES|VINTAGE|SOUL/.test(nm), march = /MARCH/.test(nm), hand = /HAND|CONGA|DJEMBE|DARBUKA|TABLA|TIMBALE|SAMBA/.test(nm);
+  const fv = FILL_VOICE[g] || {f:170, dec:.32}, kd = k.kick || {}, hd = k.chat || {};
+  let f = fv.f, dec = fv.dec;
+  if (jazz){ f = 185; dec = .45; } if (march){ f = 290; dec = .2; } if (hand){ f = 210; dec = .25; }
+  const L = [T(f, dec, .85, {f1:f * .72, sw:dec * .3}), N('lowpass', 1400, .035, .16)];
+  if (fv.sub || /808/.test(nm)) L[0] = T(f * .9, dec * 1.3, .95, {f1:f * .55, sw:dec * .5});
+  if (fv.metal) L.push({t:'metal', fs:[f * 2.1, f * 3.3, f * 4.7], w:'triangle', ft:'bandpass', f:f * 4, q:2, dec:dec * .4, v:.08});
+  if (fv.pipe) L.push(T(f * 2.76, dec * .6, .2), T(f * 5.4, dec * .35, .08));
+  if (march || hand) L.push(N('bandpass', 3000, .02, .2, {q:1.2}));
+  k.tom = k.tom || {drive:(kd.drive || 0) * .5, crush:fv.crushK ? kd.crush : 0, L};
+  const cd = jazz ? 1.1 : march ? .9 : 1.5;
+  k.crash = k.crash || {crush:hd.crush || 0, L:[
+    {t:'metal', fs:[340, 477, 612, 815, 1043, 1311], mul:jazz ? 2.4 : 3.1, w:'triangle', ft:'highpass', f:jazz ? 3500 : 4500, dec:cd, v:jazz ? .07 : .1},
+    N('highpass', jazz ? 4500 : 5500, cd * 1.1, jazz ? .14 : .2, {f1:3200}), N('bandpass', 7500, cd * .5, .08, {q:.8})]};
+  return k;
+}
+Object.keys(KITS).forEach(g => KITS[g].forEach(k => fillDrums(k, g)));
+const kit = () => { const ks = KITS[S.genre]; return fillDrums(ks[(S.kit || 0) % ks.length], S.genre); };

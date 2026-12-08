@@ -11,11 +11,23 @@ const TRACKS = [
   {id:'chat',  name:'C-HAT', k:'H', note:42},
   {id:'ohat',  name:'O-HAT', k:'O', note:46},
   {id:'perc',  name:'METAL', k:'M', note:56},
+  {id:'tom',   name:'TOMS',  k:'T', note:47},   // v44: fills. Toms play high to low across each bar (see tomLevel)
+  {id:'crash', name:'CRASH', k:'C', note:49},
 ];
 const IDS = TRACKS.map(t => t.id);
 const NAME = Object.fromEntries(TRACKS.map(t => [t.id, t.name]));
 const KEY = Object.fromEntries(TRACKS.map(t => [t.id, t.k]));
-const MONO_ORDER = ['kick','snare','perc','ohat','chat'];
+const MONO_ORDER = ['kick','snare','crash','tom','perc','ohat','chat'];
+/* toms: the hits in each 16-step bar go high, mid, low in order (0 high, 1 mid, 2 low), so a run of toms always falls */
+const TOM_NOTES = [50, 47, 43], TOM_PITCH = [1.38, 1, .72];
+function tomLevel(a, i){
+  const lo = i - i % 16, h = [];
+  for (let j = lo; j < lo + 16; j++) if (a[j]) h.push(j);
+  const r = h.indexOf(i), n = h.length;
+  return n <= 1 || r < 0 ? 1 : Math.round(r * 2 / (n - 1));
+}
+/* older saves have five lanes: give any missing lane empty steps */
+function lanes(m, n){ if (m) IDS.forEach(id => { if (!Array.isArray(m[id])) m[id] = Array(n).fill(0); }); return m; }
 
 
 

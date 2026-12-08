@@ -11,6 +11,7 @@ function pick(ids, w){
 function genPage(){
   const G = GENRES[S.genre], c = chaos(), out = {};
   for (const id of IDS){
+    if (!G.tpl[id]){ out[id] = Array(16).fill(0); continue; }   // no template (toms, crash): stays empty, fills add them
     const tpl = G.tpl[id], a = [];
     const tw = id === 'kick' ? .45 : id === 'snare' ? .5 : .7;
     for (let i = 0; i < 16; i++){
@@ -24,7 +25,7 @@ function genPage(){
   return out;
 }
 function mutate(P, count, lo, hi){
-  const ids = IDS.filter(id => !S.locks[id]);
+  const ids = IDS.filter(id => !S.locks[id] && GENRES[S.genre].tpl[id]);   // TWEAK leaves toms and crash alone
   if (!ids.length) return 0;
   const W = {kick:1, snare:1.2, chat:2, ohat:.8, perc:1.6}, c = chaos(), tpl = GENRES[S.genre].tpl;
   let done = 0, tries = 0;
