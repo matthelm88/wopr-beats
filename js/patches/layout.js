@@ -46,6 +46,21 @@
       pick:() => { S.kit = i; touchHistory(); log(`KIT · ${kit().name}`); if (!playing) preview(); render(); }})));
   };
 
+  /* LENGTH menu (v43): pick a length, or on a longer beat pick which bar becomes the 16-step loop */
+  A.csteps = (v, b) => {
+    const n = S.len / 16, items = [];
+    if (n > 1) for (let k = 0; k < n; k++){
+      const r = S.roles[k] && S.roles[k] !== 'GROOVE' ? (MOVE_NAME[S.roles[k]] || S.roles[k]) : '';
+      items.push({label:`LOOP BAR ${k + 1}`, tag:r || '16 STEPS', on:false,
+        pick:() => { keepBar(k); pushHistory(); log(`BAR ${k + 1} IS NOW THE 16-STEP LOOP`); render(); }});
+    }
+    [16, 32, 48, 64, 96, 128].forEach(L => {
+      if (L === 16 && n > 1) return;
+      items.push({label:`${L} STEPS`, tag:`${L / 16} BAR${L > 16 ? 'S' : ''}`, on:L === S.len, pick:() => A.len(String(L))});
+    });
+    openMenu(b, 'LENGTH', items);
+  };
+
   /* ---------- OUT: saving and every export in one place ---------- */
   function renderOut(){
     const box = $('#outPanel'); if (!box) return;

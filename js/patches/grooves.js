@@ -172,7 +172,10 @@
     polka:['FOLK','VINTAGE'], gallop:['METAL','ROCK'], motorik:['ROCK','VINTAGE'], gutgeori:['JANGGU','TAIKO'], jajinmori:['JANGGU','TAIKO'],
     taiko:['TAIKO','JANGGU'], onedrop:['REGGAE','SOUL'], rockers:['REGGAE','SOUL'], steppers:['REGGAE','SOUL'], ska:['REGGAE','VINTAGE'],
     dembow:['REGGAE','FUNK'], boombap:['FUNK','SOUL'], amen:['FUNK','VINTAGE'], funkydrummer:['FUNK','VINTAGE'], disco:['FUNK','SOUL'],
-    motown:['VINTAGE','SOUL'], train:['BRUSHES','VINTAGE'], streetbeat:['MARCHING','FOLK'], hbcu:['MARCHING','FUNK'], corps:['MARCHING','FOLK'], shufflecad:['MARCHING','VINTAGE']};
+    motown:['VINTAGE','SOUL'], train:['BRUSHES','VINTAGE'], streetbeat:['MARCHING','FOLK'], hbcu:['MARCHING','FUNK'], corps:['MARCHING','FOLK'], shufflecad:['MARCHING','VINTAGE'],
+    battle:['MARCHING','FUNK'], rolloff:['MARCHING','FOLK'], slowmarch:['MARCHING','FOLK'], quickmarch:['MARCHING','FOLK'], bayou:['MARCHING','FUNK'],
+    standtune:['MARCHING','FUNK'], flamcad:['MARCHING','FOLK'], tenorbreak:['MARCHING','FOLK'], corps68:['MARCHING','FOLK'], callresp:['MARCHING','FUNK'],
+    hiphopcad:['MARCHING','FUNK'], poppunk:['ROCK','METAL'], hardcore:['METAL','ROCK'], downstroke:['ROCK','VINTAGE']};
   const suggested = g => typeof g.kit === 'object' ? [] : (SOUND_ID[g.id] || SOUND_FAM[famOf(g)] || ['SOUL']);
 
   /* ---------- the dance styles a groove can be crossbred into (also in the library) ---------- */
@@ -195,6 +198,7 @@
   const REG = {USA:'USA', LATIN:'CUBA + LATIN AMERICA', CARIB:'CARIBBEAN', BRAZIL:'BRAZIL', AFRICA:'AFRICA', MIDEAST:'MIDDLE EAST',
                SASIA:'SOUTH ASIA', EASIA:'EAST ASIA', EUROPE:'EUROPE', INDUST:'INDUSTRIAL', ELEC:'ELECTRONIC'};
   const G = (id, n, r, f, t, kit, pat, note, o = {}) => ({id, n, r, f, t, kit, pat, note, ...o});
+  const J = (...bars) => bars.join('');   // one string from several bars, written a bar at a time
   const RIDE = 'x..x.xx..x.x', FOOT = '...x.....x..', SHUF = 'x.xx.xx.xx.x', E8 = 'x.x.x.x.x.x.x.x.', S16 = 'xxxxxxxxxxxxxxxx';
   const CONGA = 'METAL clave or bell, O-HAT open conga, SNARE slap, KICK low drum or bass, C-HAT shaker';
   const DARBUKA = 'KICK doum (low), SNARE tek (high), METAL ka (soft)';
@@ -345,6 +349,93 @@
     G('hbcu', 'HBCU CADENCE', 'USA', 'DRUMLINE', 96, SOUL, {k:'x..x..x...x.x...', s:'....x..g.g..x.gg', h:'xx.xx.xx.xx.xx.x', o:'.x.x...x.x.x...x', p:'....x.......x...'}, 'A heavy, funky, swung stand cadence in the Southern HBCU style: split bass drums, a fat backbeat, tenors answering.', {c:1, w:30, sig:'kick'}),
     G('corps', 'CORPS CADENCE', 'USA', 'DRUMLINE', 120, SOUL, {k:'x.xx..x.x.xx..x.', s:'xgggxggxggxgxggg', o:'..x.xx....x.xx..', p:'x...............'}, 'Tight drum-corps 16ths: accented snare grid, bass drum split runs, tenor sweeps.', {c:1, sig:'snare'}),
     G('shufflecad', 'SHUFFLE CADENCE', 'USA', 'DRUMLINE', 108, SOUL, {k:'x..x..x..x..', s:'x.xg.xx.xg.x', o:'..x.....x...', p:'...x.....x..'}, 'A swung, triplet-feel cadence for stands and parades.', {c:1, sig:'snare'}),
+    /* more drumline (v43): written-out phrases of two to four bars, each with its own variation and ending (ph = play as written) */
+    G('battle', 'BATTLE CADENCE', 'USA', 'DRUMLINE', 150, SOUL, {
+      k:J('x.....x...x.....', 'x..x..x...x..x..', 'x...x...x.x.x...', 'x...x...x...xxxx'),
+      s:J('xgxxgxxgxgxgxxxx', 'xxxxgxxgxgxxxxxx', 'x...x...x.x.x...', 'xxxxxxxxxxxxxxxx'),
+      o:J('....x.......x...', '..x.x.x...x.x.x.', 'x...x...x.x.x...', '........xxxxxxxx'),
+      p:J('x...............', '................', 'x...x...........', '................')},
+      'What drumlines play when they face off, as at HBCU games: fast snare runs and rimshots, a stop-start bar of unison hits, then a machine-gun roll back to the top.', {c:1, ph:1, sig:'snare'}),
+    G('rolloff', 'ROLL-OFF', 'USA', 'DRUMLINE', 120, SOUL, {
+      k:J('x.......x.......', 'x...x...x...x...'), s:J('x.x.x.x.xxxxxxxx', 'x...x...x...x...'),
+      o:J('................', 'x...x...x...x...'), p:J('................', 'x...........x...')},
+      'The two-bar call that starts the band: snare taps into a roll, then four unison hits from the whole line.', {c:1, ph:1, sig:'snare'}),
+    G('slowmarch', 'SLOW MARCH', 'USA', 'DRUMLINE', 72, SOUL, {
+      k:J('x.......x.......', 'x.......x.......', 'x.......x.......', 'x...x...x...x...'),
+      s:J('....g.gxx...x...', '....g.gxx.x.x...', '....g.gxx...x...', 'xxxxxxxxx...x.x.'),
+      o:J('................', '................', '................', '........x...x...'),
+      p:J('x...............', '................', 'x...............', '................')},
+      'A slow procession beat: bass drums on the steps, a drag into beat 3 on the snares, a long roll in bar 4.', {c:1, ph:1, sig:'snare'}),
+    G('quickmarch', 'MILITARY MARCH', 'USA', 'DRUMLINE', 120, SOUL, {
+      k:J('x.......x.......', 'x.......x.......', 'x.......x.......', 'x.......x...x...'),
+      s:J('x.gxx.gxx.x.x.g.', 'x.gxx.gxx.xxx.x.', 'x.gxx.gxx.x.x.g.', 'xxxxxxxxx.x.xxx.'),
+      o:J('................', '..........x.x...', '................', '........x.x.x...'),
+      p:J('x...............', '........x.......', 'x...............', '............x...')},
+      'A quick march in two: left-right bass drums, a busy snare part with taps between the accents.', {c:1, ph:1, sig:'snare'}),
+    G('bayou', 'BAYOU STREET CADENCE', 'USA', 'DRUMLINE', 100, SOUL, {
+      k:J('x......xx.......', 'x......xx.....x.', 'x......xx.......', 'x......x........'),
+      s:J('x.gxg.x.gxg.x.x.', 'x.gxg.x.gxgxx.x.', 'x.gxg.x.gxg.x.x.', 'x.gxg.x.xxxxxxxx'),
+      o:J('................', '..............x.', '................', '........x.x.x.x.'),
+      p:J('....x.......x...', '....x.......x...', '....x.......x...', 'x...............')},
+      'New Orleans second-line feel played by a marching line: clave-shaped snare, bass drum pickup into 3, cymbals on 2 and 4.', {c:1, ph:1, w:24, sig:'snare'}),
+    G('standtune', 'HALFTIME STAND TUNE', 'USA', 'DRUMLINE', 76, SOUL, {
+      k:J('x..x......x..x..', 'x..x......x..x.x', 'x..x......x..x..', 'x..x....x.x.x...'),
+      s:J('........x.......', '........x.....g.', '........x.......', '........x...xxxx'),
+      h:J('x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.........'),
+      o:J('...x.....x.x....', '...x.....x.x..x.', '...x.....x.x....', '........x.xxx...'),
+      p:J('x.......x.......', '........x.......', 'x.......x.......', '........x.......')},
+      'A slow, heavy groove for the stands: rim clicks keep time, the snare lands on 3, bass drums and tenors fill the pocket.', {c:1, ph:1, w:30, sig:'kick'}),
+    G('flamcad', 'FLAM CADENCE', 'USA', 'DRUMLINE', 116, SOUL, {
+      k:J('x.....x.........', 'x...x...x...x...', 'x.....x.........', 'x...x...x...xxxx'),
+      s:J('x.gx.gxgx.gx.gxg', 'xgxgxgxgxgxgxgxg', 'x.gx.gxgx.gx.gxg', 'x.gx.gxgxxxxxxxx'),
+      o:J('...x.......x....', '................', '...x.......x....', '........xxxx....'),
+      p:J('x...............', '................', 'x...............', '................')},
+      'Rudiment workout: flam accents in a 3-3-2 shape, a bar of flam taps, then a roll out. Each flam\'s grace note is the soft hit just before the accent.', {c:1, ph:1, sig:'snare'}),
+    G('tenorbreak', 'TENOR & BASS BREAK', 'USA', 'DRUMLINE', 110, SOUL, {
+      k:J('..x...x..x...x..', 'x...x...x.x.....', '..x...x..x...x..', '........x.x.x.x.'),
+      s:J('................', '................', '................', '............xxxx'),
+      h:J('x...x...x...x...', 'x...x...x...x...', 'x...x...x...x...', 'x...x...........'),
+      o:J('x.x.xx..x..x.x..', 'x.xx..x.x..xx.x.', 'x.x.xx..x..x.x..', 'xxxxxxxx........'),
+      p:J('................', '................', '................', '............x...')},
+      'The snares drop out to clicks while tenors (O-HAT) and bass drums trade lines; the snares crash back in at the end.', {c:1, ph:1, sig:'ohat'}),
+    G('corps68', '6/8 CORPS CADENCE', 'USA', 'DRUMLINE', 100, SOUL, {
+      k:J('x.....x.....', 'x.....x..x..', 'x.....x.....', 'x.....x..x.x'),
+      s:J('x.gx.gx.gx.g', 'x.gxgxx.gxgx', 'x.gx.gx.gx.g', 'xxxxxxxxxx.x'),
+      o:J('............', '......x.xx.x', '............', '......xxx...'),
+      p:J('x...........', '............', 'x...........', '............')},
+      'A rolling compound-time cadence in triplet feel: accents on each beat with taps between, tenors answering in bar 2.', {c:1, ph:1, tri1:1, sig:'snare'}),
+    G('callresp', 'CALL AND RESPONSE', 'USA', 'DRUMLINE', 112, SOUL, {
+      k:J('x...............', 'x...............', 'x.xxx.x.x.xxx...', 'x.xxx.x.xxxxx.x.'),
+      s:J('x.xxx.x.x.xxx...', '................', '................', 'x.xxx.x.xxxxx.x.'),
+      h:J('x...x...x...x...', 'x...x...x...x...', 'x...x...x...x...', '................'),
+      o:J('................', 'x.xxx.x.x.xxx...', '................', 'x.xxx.x.xxxxx.x.'),
+      p:J('................', '................', '................', 'x...........x...')},
+      'Snares call in bar 1, tenors answer in bar 2, bass drums in bar 3, and the whole line plays it together in bar 4.', {c:1, ph:1, sig:'snare'}),
+    G('hiphopcad', 'HIP HOP CADENCE', 'USA', 'DRUMLINE', 92, SOUL, {
+      k:J('x......x..x.....', 'x......x..x..x..', 'x......x..x.....', 'x......x........'),
+      s:J('....x.......x...', '....x.......x..g', '....x.......x...', '....x...x.xxxxxx'),
+      h:J('x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.........'),
+      o:J('.x.....x.x....x.', '.x.....x.x..x.x.', '.x.....x.x....x.', '........x.x.x.x.'),
+      p:J('x...............', '................', 'x...............', '................')},
+      'A boom-bap beat played by a marching line: rim clicks as the hats, tenors filling the gaps, a snare run into the top.', {c:1, ph:1, w:24, sig:'kick'}),
+    /* more punk (v43): four-bar phrases with a fill in bar 4 */
+    G('poppunk', 'POP-PUNK', 'USA', 'PUNK', 180, SOUL, {
+      k:J('x.....x.x.x.....', 'x.....x.x.x...x.', 'x.....x.x.x.....', 'x.......x...x...'),
+      s:J('....x.......x...', '....x.......x...', '....x.......x...', '....x...xxxxxxxx'),
+      h:J('x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.........'),
+      o:J('................', '..............x.', '................', '................')},
+      'Fast, bouncy rock beat with an extra kick on the & of 3, an open hat into bar 3 and a snare roll in bar 4.', {c:1, ph:1}),
+    G('hardcore', 'HARDCORE', 'USA', 'PUNK · HARDCORE', 190, SOUL, {
+      k:J('x...x...x...x...', 'x...x...x...x...', 'x.......x.......', 'x.......x...x...'),
+      s:J('..x...x...x...x.', '..x...x...x...x.', '........x.......', '........xxxxxxxx'),
+      h:J('x...x...x...x...', 'x...x...x...x...', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.........'),
+      o:J('................', '................', 'x...............', '................')},
+      'Two bars of the fast skank beat, a half-time breakdown bar, then a snare roll back in.', {c:1, ph:1, sig:'snare'}),
+    G('downstroke', 'DOWNSTROKE PUNK', 'USA', 'PUNK', 176, SOUL, {
+      k:J('x...x...x...x...', 'x...x...x...x...', 'x...x...x...x...', 'x...x...x.x.x.x.'),
+      s:J('....x.......x...', '....x.......x...', '....x.......x...', '....x...x.xxxxxx'),
+      h:J('x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.........')},
+      'Relentless early-punk drive: kick on every beat, backbeat on 2 and 4, straight 8th hats like guitar downstrokes.', {c:1, ph:1}),
   ];
   const ORDER = Object.keys(REG);
   LIB.sort((a, b) => ORDER.indexOf(a.r) - ORDER.indexOf(b.r));   // keeps each region together in the list
@@ -354,9 +445,9 @@
     'JAZZ':                ['swing', 'twofeel', 'jshuf', 'bebop'],
     'BLUES & SHUFFLE':     ['bshuf', 'slowblues', 'chishuf', 'dshuf', 'train'],
     'FUNK & SOUL':         ['funk16', 'funkydrummer', 'purdie', 'motown', 'secondline', 'gogo', 'newjack'],
-    'DRUMLINE':            ['streetbeat', 'hbcu', 'corps', 'shufflecad'],
+    'DRUMLINE':            ['streetbeat', 'hbcu', 'corps', 'shufflecad', 'battle', 'rolloff', 'slowmarch', 'quickmarch', 'bayou', 'standtune', 'flamcad', 'tenorbreak', 'corps68', 'callresp', 'hiphopcad'],
     'ROCK & POP':          ['rock', 'rock16', 'halfrock', 'motorik', 'bodiddley'],
-    'PUNK & METAL':        ['punk', 'skank', 'blast', 'dblkick', 'gallop'],
+    'PUNK & METAL':        ['punk', 'poppunk', 'downstroke', 'hardcore', 'skank', 'blast', 'dblkick', 'gallop'],
     'HIP HOP & TRAP':      ['boombap', 'trap', 'drill', 'phonk'],
     'AFRO-CUBAN & LATIN':  ['son32', 'son23', 'rumba', 'tresillo', 'habanera', 'cinquillo', 'chacha', 'bembe', 'cumbia', 'sesqui', 'merengue'],
     'BRAZILIAN':           ['bossa', 'samba', 'baiao', 'partidoalto'],
@@ -391,7 +482,7 @@
   const TK = {kick:'k', snare:'s', chat:'h', ohat:'o', perc:'p'};
   function bars(g){
     const lens = Object.values(g.pat).filter(Boolean).map(s => s.length);
-    const tri = lens.every(n => n % 12 === 0 && n % 16 !== 0);
+    const tri = !!g.tri1 || lens.every(n => n % 12 === 0 && n % 16 !== 0);   // tri1: a written-out triplet phrase whose length also divides by 16
     const tr = {};
     IDS.forEach(id => { tr[id] = parse(g.pat[TK[id]], tri); });
     const n = Math.max(...IDS.map(id => tr[id] ? tr[id].length : 16)), out = [];
@@ -454,7 +545,7 @@
 
   /* ---------- putting a groove into the machine ----------
      Goes through generate() so the bass, the song and the history update exactly as they do for NEW BEAT. */
-  function install(pages, vary){
+  function install(pages, vary, fill){
     const n = S.len / 16, M = blank(S.len);
     for (let p = 0; p < n; p++){ const pg = pages[p % pages.length]; IDS.forEach(id => M[id].splice(p * 16, 16, ...pg[id])); }
     if (vary) for (let p = pages.length; p < n; p++) mutate(M, 1 + Math.round(chaos() * 2), p * 16, p * 16 + 16);
@@ -462,6 +553,7 @@
     pushHistory = function(){
       pushHistory = _ph;
       IDS.forEach(id => { if (!S.locks[id]) S.main[id] = M[id].slice(); });
+      if (fill){ S.roles[fill.p] = 'FILL'; S.base[fill.p] = fill.plain; }   // RESET on that pattern takes the fill back out
       return _ph.apply(this, arguments);
     };
     installing = true;
@@ -495,23 +587,31 @@
     useKit(g);
     S.tempo = clampT(g.t); S.swing = g.tri ? TRI : (g.w || 0);
     ui.libFill = famOf(g); ui.libLast = g.id; ui.libHome = typeof g.kit === 'object' ? g.kit.g : null;
-    install(g.bars, false);
+    const P = phrase(g);
+    S.len = P.pages.length * 16;   // the groove sets its own length (v43)
+    install(P.pages, false, P.fill);
     ui.libNow = `${g.n} · ORIGINAL`; ui.libPlay = {id:g.id, mode:'orig'};
-    log(`${g.n} · ${S.tempo} BPM${g.tri ? ' · TRIPLET FEEL' : ''}`);
+    log(`${g.n} · ${S.tempo} BPM · ${S.len / 16} BARS${g.tri ? ' · TRIPLET FEEL' : ''}`);
   }
   function crossbreed(g){
     const h = hostOf(), c = CARRY[S.defcon], tri = g.tri && c >= .75, xk = xKitOf(h);
     S.genre = xk.g; S.kit = xk.k;   // the dance style's kit, or the sound picked for it in CROSSBREED SOUND
     S.tempo = clampT(h.t);
     S.swing = tri ? TRI : Math.max(h.w || 0, Math.round((g.tri ? 0 : (g.w || 0)) * c));
-    const pages = g.bars.map((_, b) => {
+    ui.libFill = S.defcon <= 3 ? famOf(g) : famOf(byId[h.id] || g); ui.libLast = g.id; ui.libHome = h.g;
+    const bred = g.bars.map((_, b) => {
       const pg = breed(sourceOf(g, b, tri), h, c, tri);
       if (S.defcon <= 2) mutate(pg, S.defcon === 1 ? 3 : 1, 0, 16);
       pg.kick[0] = 1;
       return pg;
     });
-    ui.libFill = S.defcon <= 3 ? famOf(g) : famOf(byId[h.id] || g); ui.libLast = g.id; ui.libHome = h.g;
-    install(pages, S.defcon <= 3);
+    /* natural length (v43): the groove's phrase length, the bred bars repeating, a varied bar 2 below DEFCON 4 and a fill to close */
+    const n = phraseBars(g), pages = Array.from({length:n}, (_, p) => clone(bred[p % bred.length]));
+    if (S.defcon <= 3 && n > 2 && bred.length === 1) mutate(pages[1], 1 + Math.round(chaos() * 2), 0, 16);
+    let fill = null;
+    if (!g.ph && g.bars.length < 3){ const plain = clone(pages[n - 1]); pages[n - 1] = makeFill(clone(plain)); fill = {p:n - 1, plain}; }
+    S.len = n * 16;
+    install(pages, false, fill);
     ui.libNow = `${g.n} × ${h.n}`; ui.libPlay = {id:g.id, mode:'cross', host:h.id, def:S.defcon};
     log(`${g.n} × ${h.n} · DEFCON ${S.defcon}${tri ? ' · TRIPLET FEEL' : ''}`);
   }
@@ -629,6 +729,42 @@
     _applyMove(name);
     if (name === 'FILL' && ui.libFill && FILLS[ui.libFill]) log(`${FILLS[ui.libFill].n} FILL ROLLED ON PATTERN ${ui.page + 1}`);
   };
+  /* ---------- natural lengths (v43) ----------
+     A groove plays as a phrase of the length that suits it, not one bar on repeat. Written-out phrases (ph) and
+     grooves of three or more bars play as written. A one- or two-bar groove becomes four bars: as written, an answer
+     (one small change on the last beat of bar 2), as written, then the groove's style fill. The same every time it loads. */
+  const VALID = [16, 32, 48, 64, 96, 128];
+  const phraseBars = g => (g.ph || g.bars.length >= 3) && VALID.includes(g.bars.length * 16) ? g.bars.length : 4;
+  const hashId = str => [...str].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  function answer(pg, g){
+    const o = clone(pg);
+    if (o.chat[14] && !o.ohat.some(Boolean)){ o.chat[14] = 0; o.ohat[14] = 1; return o; }   // the hat opens into the next bar
+    if (!o.kick[14] && !o.kick[15] && !o.snare[14]){ o.kick[14] = 1; return o; }   // a kick pickup
+    if (!g.tri && !o.snare[15]) o.snare[15] = GH;   // a ghost snare pickup
+    return o;
+  }
+  function fillBar(pg, g){
+    const fam = FILLS[famOf(g)], tri = !!g.tri;
+    const list = (tri ? fam.tri : fam.st) || (tri ? FILLS.blues.tri : FILLS.rock.st);
+    const tp = list[hashId(g.id) % list.length], from = tri ? triStep(tp.from) : tp.from, f = clone(pg);
+    const hands = ['s', 'o', 'p'].some(k => tp[k] !== undefined);
+    IDS.forEach(id => {
+      const k = TK[id], str = tp[k];
+      if (str !== undefined){ const a = parse(str, tri); for (let i = from; i < 16; i++) f[id][i] = a[i]; }
+      else if ((tp.clear || '').includes(k) || (hands && (k === 'h' || k === 'o'))) for (let i = from; i < 16; i++) f[id][i] = 0;
+    });
+    return f;
+  }
+  function phrase(g){
+    const n = phraseBars(g), B = g.bars;
+    if (n === B.length) return {pages:B.map(clone), fill:null};
+    const pages = Array.from({length:n}, (_, i) => clone(B[i % B.length]));
+    if (B.length === 1) pages[1] = answer(pages[1], g);
+    const plain = pages[n - 1];
+    pages[n - 1] = fillBar(plain, g);
+    return {pages, fill:{p:n - 1, plain}};
+  }
+
   let installing = false;
   const _generate = generate;
   generate = function(){ if (!installing){ ui.libFill = null; ui.libPlay = null; ui.libNow = null; } return _generate.apply(this, arguments); };   // NEW BEAT goes back to the general fill
@@ -771,7 +907,7 @@
         if (r === 'ALL' && grp !== lastR){ rows += `<div class="lhd">${grp}</div>`; lastR = grp; }
         rows += `<button class="lrow${x.id === g.id ? ' on' : ''}" data-act="lopen" data-v="${x.id}">`
               + `<span class="ln">${x.n}${x.c ? '<i class="ap" title="approximate">≈</i>' : ''}</span>`
-              + `<span class="ls">${st ? where(x) : x.cat} · ${x.t} BPM${x.tri ? ' · TRIPLETS' : ''}</span><i class="lgo">›</i></button>`;
+              + `<span class="ls">${st ? where(x) : x.cat} · ${x.t} BPM · ${phraseBars(x)} BARS${x.tri ? ' · TRIPLETS' : ''}</span><i class="lgo">›</i></button>`;
       });
       $('#llist').innerHTML = rows;
       const on = $('#llist .lrow.on'); if (on && lScroll){ on.scrollIntoView({block:'center'}); lScroll = false; }
@@ -781,7 +917,7 @@
     const i = L.findIndex(x => x.id === g.id);
     $('#lpos').textContent = i >= 0 ? `${i + 1} / ${L.length}` : '';
     $('#lname').innerHTML = `${g.n}${g.c ? ' <i class="ap" title="approximate">≈</i>' : ''}`;
-    $('#lmeta').textContent = `${g.cat} · ${where(g)} · ${g.t} BPM${g.tri ? ' · TRIPLET FEEL' : ''}${g.bars.length > 1 ? ` · ${g.bars.length} PATTERNS` : ''}`;
+    $('#lmeta').textContent = `${g.cat} · ${where(g)} · ${g.t} BPM${g.tri ? ' · TRIPLET FEEL' : ''} · ${phraseBars(g)} BARS`;
     $('#lnote').innerHTML = `${g.note}${g.c ? ' <b class="am">≈ An approximation: the shape is right, the details vary.</b>' : ''} <b>Fills: ${FILLS[famOf(g)].n.toLowerCase()}.</b>`;
     const P = ui.libPlay && ui.libPlay.id === g.id ? ui.libPlay : null, ph = P && P.mode === 'cross' ? HOSTS.find(x => x.id === P.host) : null;
     const isOrig = P && P.mode === 'orig', isCross = !!ph && ph.id === h.id;
@@ -964,7 +1100,8 @@
       <section><h2>CROSSBREED</h2><p>On a groove's page, INTO picks the dance style and SOUND (next to it) picks the kit crossbreeds into that style use: AUTO is the style's own kit, or choose any kit in the app, dance or world (★ FITS GROOVE marks the groove's own sounds). The choice is kept for each dance style, and changing it while that crossbreed plays swaps the sound straight away. The styles: HOUSE, TECHNO, BIG BEAT, DRUM & BASS, 2-STEP, ELECTRO, EBM, INDUSTRIAL, IDM, DUBSTEP, PUNK or TRAP. CROSSBREED keeps that style's kick, backbeat and tempo, then lays the groove over it. DEFCON sets how much of the groove carries over; every groove opens at 5, and the app starts at 5. 5 DANCE: the groove's signature line (its clave, bell or ghost snares) over a clean dance beat. 4 and 3: its hats, syncopated snares and extra kicks come in. 2 and 1: most of the groove, with a few wild steps, and triplet grooves keep their triplet feel. Every tap rolls a new mix. Use NEW BEAT's history arrows to go back to one you liked, and SAVE the keepers.</p></section>
       <section><h2>WORLD SOUNDS</h2><p>The original plays on a kit made for the groove: JAZZ, BEBOP or BRUSHES for jazz; VINTAGE, SOUL, FUNK, ROCK or METAL for drum-kit styles; CONGA and TIMBALE for Cuban grooves; SAMBA; REGGAE and STEEL (a steel-pan METAL) for the Caribbean; DJEMBE with a West African bell; DARBUKA; TABLA; TAIKO and JANGGU (Korean drum with a gong on O-HAT); FLAMENCO (palmas, cajón, castanets), MARCHING (high-tension snare, bass drum, tenors, choked cymbals) and FOLK. The drums ring with real drumhead overtones and a stick or hand attack. The SOUND dropdown in step 1 picks the original's kit and remembers it for that groove: MADE FOR IT is the default, ★ FITS marks the others that suit it, and every other kit in the app follows. All world kits live in the FUNK style, so the KIT button on MACHINE steps through them too.</p></section>
       <section><h2>STYLE FILLS</h2><p>After you load or crossbreed a library groove, FILL on the MACHINE tab (and MOVES and ROLL A SONG) rolls fills in that groove's style instead of the general one: jazz snare-and-kick triplet fills, shuffle triplets, rock and metal 16th rolls, funk linear fills with ghost notes, Cuban timbale rolls, conga runs and clave ensemble breaks, samba caixa rolls and surdo rumbles, reggae flams, West African lead-drum calls, darbuka rolls, Indian tihais (a phrase played three times that lands on beat 1), drumline snare rolls, tenor runs and full-line unison hits, taiko doko rolls, industrial machine-gun kicks and drop-outs, and dance snare builds, drops and hat rolls. The note on LIB names each groove's fill style. A crossbreed at DEFCON 3 to 1 uses the groove's fills, at 5 and 4 the dance style's. Tap FILL again for another one. NEW BEAT or changing STYLE goes back to the general fill. There is no tom sound, so fills use snare, kick, open conga or metal instead.</p></section>
-      <section><h2>TRIPLET FEEL AND GHOST NOTES</h2><p>SWING now goes past 50% to TRI. In triplet feel the first three steps of each beat play as triplets (step 4 lands just before the next beat), so a shuffle is steps 1 and 3 of each beat. Ghost notes are quiet hits: they show dimmer on the grids and export softer to MIDI. Tapping one clears it; tapping again adds a normal hit.</p></section>`);
+      <section><h2>TRIPLET FEEL AND GHOST NOTES</h2><p>SWING now goes past 50% to TRI. In triplet feel the first three steps of each beat play as triplets (step 4 lands just before the next beat), so a shuffle is steps 1 and 3 of each beat. Ghost notes are quiet hits: they show dimmer on the grids and export softer to MIDI. Tapping one clears it; tapping again adds a normal hit.</p></section>
+      <section><h2>NATURAL LENGTHS</h2><p>Every groove now loads at the length that suits it, and STEPS changes to match. Written-out phrases, like the drumline cadences, play as written: two, three or four bars, each bar its own. A one- or two-bar groove becomes four bars: as written, then a small answer on the last beat of bar 2 (the hat opens, or a kick or ghost snare pickup), as written again, then the groove's style fill in bar 4, marked FILL. RESET on that pattern takes the fill back out. The list and each groove's page show how many bars it has. Crossbreeds take the same length and close with a fill. To loop one bar on its own, tap STEPS and pick LOOP BAR 1, 2, 3 or 4: that bar, its bass and its recorded effects become the 16-step loop.</p></section>`);
   });
   S.defcon = 5; touchHistory(); render();   // the app starts at DEFCON 5
   on('render', () => { renderLib(); marks(); });

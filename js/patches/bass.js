@@ -64,26 +64,28 @@
 
   /* ---------- bass sounds: three per style, in the same order as that style's kits ----------
      w wave, det detune (two oscillators), sub sine an octave down, cut/env/q/fdec filter, dec pluck decay,
-     drop pitch thump, fm {r ratio, idx depth, dec}, drive/crush like the kits, v level. */
+     drop pitch thump, fm {r ratio, idx depth, dec}, drive/crush like the kits, v level.
+     v43: the harshest tones (ACID, CRUSH, GRIND, EBM, PULSE, FUZZ, GRIT, SLAP, DISCO, ZAP) sit deeper and softer: lower filters,
+     gentler resonance and filter sweeps, less distortion and bit-crush, more sub. */
   const TONES = {
     bigbeat:   [{name:'808', w:'sine', cut:3000, drive:.35, drop:.6, dropDec:.04, dec:.9, v:.9},
                 {name:'REESE', w:'sawtooth', det:14, sub:.4, cut:380, env:2, q:2, fdec:.25, drive:.25, v:.55},
-                {name:'ACID', w:'sawtooth', cut:260, env:9, q:13, fdec:.18, drive:.3, v:.5}],
+                {name:'ACID', w:'sawtooth', sub:.35, cut:220, env:5, q:7, fdec:.16, drive:.15, v:.52}],
     idm:       [{name:'BLIP', w:'sine', fm:{r:2, idx:4, dec:.12}, cut:5000, dec:.25, v:.7},
                 {name:'PLUCK', w:'triangle', sub:.5, cut:2500, env:1, fdec:.1, dec:.3, drop:.15, dropDec:.03, v:.8},
-                {name:'CRUSH', w:'square', cut:900, env:3, q:4, fdec:.12, crush:4, v:.4}],
-    industrial:[{name:'GRIND', w:'sawtooth', det:9, cut:500, env:4, q:6, fdec:.15, drive:.8, v:.45},
-                {name:'EBM', w:'sawtooth', sub:.3, cut:350, env:6, q:8, fdec:.1, dec:.22, v:.55},
-                {name:'PULSE', w:'square', cut:700, env:3, q:5, fdec:.12, drive:.5, v:.4}],
+                {name:'CRUSH', w:'triangle', sub:.5, cut:600, env:2, q:2, fdec:.12, crush:7, v:.55}],
+    industrial:[{name:'GRIND', w:'sawtooth', det:7, sub:.45, cut:320, env:2.5, q:3, fdec:.15, drive:.35, v:.48},
+                {name:'EBM', w:'sawtooth', sub:.45, cut:280, env:3.5, q:4, fdec:.1, dec:.25, v:.55},
+                {name:'PULSE', w:'square', sub:.5, cut:380, env:2, q:2, fdec:.12, drive:.2, v:.42}],
     junk:      [{name:'METAL', w:'sine', fm:{r:1.41, idx:6, dec:.4}, cut:3000, dec:.6, v:.6},
                 {name:'PIPE', w:'triangle', fm:{r:3, idx:2, dec:.3}, cut:4000, dec:.8, v:.7},
                 {name:'THUMP', w:'sine', drop:1, dropDec:.05, cut:3000, dec:.5, drive:.4, v:.95}],
     punk:      [{name:'PICK', w:'sawtooth', sub:.3, cut:900, env:2.5, q:1, fdec:.08, dec:.45, drive:.2, v:.5},
-                {name:'FUZZ', w:'sawtooth', det:6, sub:.35, cut:1200, env:1, q:1, fdec:.1, drive:.9, v:.4},
-                {name:'GRIT', w:'square', cut:1000, env:2, q:2, fdec:.08, crush:5, drive:.4, v:.38}],
-    funk:      [{name:'SLAP', w:'square', sub:.45, cut:500, env:10, q:6, fdec:.06, dec:.35, v:.5},
-                {name:'DISCO', w:'sawtooth', sub:.3, cut:600, env:5, q:4, fdec:.09, dec:.28, v:.5},
-                {name:'ZAP', w:'square', sub:.8, cut:450, env:2, q:3, fdec:.15, drive:.15, v:.45}],
+                {name:'FUZZ', w:'sawtooth', det:5, sub:.5, cut:650, env:1, q:1, fdec:.1, drive:.45, v:.42},
+                {name:'GRIT', w:'sawtooth', sub:.5, cut:550, env:1.5, q:1.5, fdec:.08, crush:8, drive:.25, v:.42}],
+    funk:      [{name:'SLAP', w:'square', sub:.55, cut:380, env:5, q:3, fdec:.06, dec:.35, v:.5},
+                {name:'DISCO', w:'sawtooth', sub:.4, cut:420, env:3.5, q:2.5, fdec:.09, dec:.28, v:.52},
+                {name:'ZAP', w:'square', sub:.8, cut:330, env:1.5, q:2, fdec:.15, drive:.1, v:.45}],
   };
   const toneOf = B => { const t = TONES[B.genre] || TONES.bigbeat; return t[B.tone >= 0 ? B.tone % 3 : (S.genre === B.genre ? (S.kit || 0) % 3 : 0)]; };
 
