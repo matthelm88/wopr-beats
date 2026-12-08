@@ -7,6 +7,7 @@ const PATCHES = [
   'bass.js',             // BASS tab: bass lines that match the style and follow the kick
   'arrange.js',          // SONG tab: intro, rise, main, outro, finish from the beat, with FM-1, PO and MIDI exports
   'grooves.js',          // LIB tab: world groove library, CROSSBREED into dance styles, triplet feel, ghost notes
+  'stepview.js',         // FULL VIEW: one pattern's drum and bass steps on a page of their own
   // 'example-patch.js',
 ];
 const PATCH_V = (document.currentScript && new URL(document.currentScript.src, location.href).searchParams.get('v')) || WOPR_VERSION;
