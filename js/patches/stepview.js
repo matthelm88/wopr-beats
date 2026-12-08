@@ -5,6 +5,8 @@
      (tap to add or remove a bass note), and the notes written out
    Open it with FULL VIEW on the MACHINE tab (next to EDITING) or on PO VIEW. ◄ ► step through the patterns.
    The playhead runs across it while the beat plays. It is a page of its own (ui.tab = 'steps') with no tab button.
+   Drag to paint (v40): on any step grid (FULL VIEW, the MACHINE pads, the BASS grid) press a step and drag along the row.
+   If the first step was empty, every step you pass turns on; if it was on, they turn off.
    All files share one global scope: anything defined in an earlier file can be used here. */
 (() => {
   const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -80,6 +82,54 @@
     },
   });
 
+  /* ---------- drag to paint steps ---------- */
+  let paint = null, swallowClick = 0;
+  const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('[data-act="cell"],[data-act="bcell"]'); };
+  const rowKey = el => el.dataset.act === 'cell' ? 'd:' + el.dataset.t : 'b:' + el.dataset.o;
+  function setStep(el, val){
+    const j = +el.dataset.v;
+    if (el.dataset.act === 'cell'){
+      const id = el.dataset.t; if (!!S.main[id][j] === val) return false;
+      S.main[id][j] = val ? 1 : 0;
+      if (val){ try { audio(); VOICE[id](AC.currentTime + .01); } catch(_){} }
+      return true;
+    }
+    const B = S.bass, o = +el.dataset.o; if (!B) return false;
+    const isOn = B.n[j] === o; if (isOn === val) return false;
+    if (val){ B.n[j] = o; B.g[j] = 1; B.a[j] = 0; B.s[j] = 0; } else { B.n[j] = null; B.s[j] = 0; B.a[j] = 0; }
+    if (B.ed) B.ed[Math.floor(j / 16)] = 1;   // marks the pattern as hand-edited, like the BASS tab does
+    return true;
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const el = e.target.closest('[data-act="cell"],[data-act="bcell"]'); if (!el || el.disabled) return;
+    if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);   // touch: let moves reach other steps
+    const j = +el.dataset.v, on = el.dataset.act === 'cell' ? !!S.main[el.dataset.t][j] : (S.bass && S.bass.n[j] === +el.dataset.o);
+    paint = {key:rowKey(el), val:!on, done:new Set([el.dataset.v]), changed:false, id:e.pointerId};
+    paint.changed = setStep(el, paint.val) || paint.changed;
+    swallowClick = 1;   // this press already toggled the step, so the click that follows must not toggle it back
+    render();
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!paint || e.pointerId !== paint.id) return;
+    const el = cellAt(e.clientX, e.clientY);
+    if (!el || rowKey(el) !== paint.key || paint.done.has(el.dataset.v)) return;
+    paint.done.add(el.dataset.v);
+    if (setStep(el, paint.val)){ paint.changed = true; render(); }
+  }, true);
+  const endPaint = e => {
+    if (!paint || (e && e.pointerId !== paint.id)) return;
+    if (paint.changed) touchHistory();
+    paint = null; render();
+    setTimeout(() => { swallowClick = 0; }, 350);
+  };
+  document.addEventListener('pointerup', endPaint, true);
+  document.addEventListener('pointercancel', endPaint, true);
+  window.addEventListener('click', e => {
+    if (!swallowClick) return;
+    if (e.target.closest && e.target.closest('[data-act="cell"],[data-act="bcell"]')){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
   on('ready', () => {
     document.body.insertAdjacentHTML('beforeend', `<style>
       #tab-steps{gap:1cqh}
@@ -106,6 +156,7 @@
       #svNotes i{font-style:normal;color:var(--dim)}
       .svbtn{flex:none;padding:0 8px;min-height:0;height:auto;font-size:inherit;letter-spacing:.06em;line-height:1.4;margin-left:8px}
       .padhead{align-items:center}
+      [data-act="cell"],[data-act="bcell"]{touch-action:none;-webkit-user-select:none;user-select:none}
     </style>`);
     document.querySelector('#tab-po').insertAdjacentHTML('afterend', `
       <section id="tab-steps" class="tab" hidden>
