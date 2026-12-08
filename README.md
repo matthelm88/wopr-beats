@@ -37,4 +37,4 @@ A patch can add button actions (`A.name = ...`), run after every redraw (`on('re
 
 Upload only the files that changed (GitHub: **Add file → Upload files**, drag them in, **Commit changes**). Keep the folder structure: files in `js/` go in the `js` folder.
 
-Each script tag ends in `?v=39`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=40`) and upload `index.html` too, so phones load the new files instead of old cached copies.
+Each script tag ends in `?v=40`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=41`) and upload `index.html` too, so phones load the new files instead of old cached copies.
