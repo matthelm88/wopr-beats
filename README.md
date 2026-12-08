@@ -21,7 +21,7 @@ A phone drum-pattern generator for the Pocket Operator PO-35, with a WarGames lo
 | `js/render.js` | Draws every screen | change what a screen shows |
 | `js/actions.js` | What each button does | change a button's behaviour |
 | `js/main.js` | Starts the app, loads patches | rarely |
-| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `stepview.js` GRID view of one pattern's drum and bass steps, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
+| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `fills.js` TOMS and CRASH lanes for fills, `stepview.js` GRID view of one pattern's drum and bass steps, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
 
 All scripts share one global scope, so a later file can use anything an earlier file defines. The load order is the list of `<script>` tags at the bottom of `index.html`.
 
@@ -37,4 +37,4 @@ A patch can add button actions (`A.name = ...`), run after every redraw (`on('re
 
 Upload only the files that changed (GitHub: **Add file → Upload files**, drag them in, **Commit changes**). Keep the folder structure: files in `js/` go in the `js` folder.
 
-Each script tag ends in `?v=43`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=44`) and upload `index.html` too, so phones load the new files instead of old cached copies.
+Each script tag ends in `?v=44`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=45`) and upload `index.html` too, so phones load the new files instead of old cached copies.
