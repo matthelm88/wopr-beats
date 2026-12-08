@@ -65,6 +65,19 @@ function generate(){
   log(`${GENRES[S.genre].name} · DEFCON ${S.defcon} · ${S.len} STEPS`);
   render();
 }
+/* keep one bar of a longer beat as a 16-step loop (the LENGTH menu's BAR picker): drums, bass, roles and recorded effects all come from that bar */
+function keepBar(k){
+  const lo = k * 16, B = S.bass;
+  if (!S.main || lo >= S.len) return;
+  IDS.forEach(id => { S.main[id] = S.main[id].slice(lo, lo + 16); });
+  if (B){
+    ['n','g','a','s'].forEach(x => { if (Array.isArray(B[x])) B[x] = B[x].slice(lo, lo + 16); });
+    ['ed','sig'].forEach(x => { if (Array.isArray(B[x])) B[x] = [B[x][k]]; });
+  }
+  [S.base, S.roles].forEach(o => { const v = o[k]; Object.keys(o).forEach(p => delete o[p]); if (v !== undefined) o[0] = v; });
+  if (S.auto) S.auto = S.auto.slice(lo, lo + 16);
+  S.len = 16; ui.page = 0;
+}
 function setLen(n, exact){
   if (n === S.len) return;
   const c = chaos(), M = blank(0);
