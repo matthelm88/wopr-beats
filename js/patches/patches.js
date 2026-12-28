@@ -10,6 +10,7 @@ const PATCHES = [
   'fills.js',            // TOMS and CRASH lanes: fills move snare hits onto the toms and land on a crash
   'stepview.js',         // FULL VIEW: one pattern's drum and bass steps on a page of their own
   'layout.js',           // five tabs: BEAT (PADS · GRID · BASS · PO views), LIB, SONG, PERFORM, OUT; STYLE and KIT menus; ? guide
+  'riddim.js',           // SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI
   // 'example-patch.js',
 ];
 const PATCH_V = (document.currentScript && new URL(document.currentScript.src, location.href).searchParams.get('v')) || WOPR_VERSION;
