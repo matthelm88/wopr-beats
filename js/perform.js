@@ -284,7 +284,7 @@ function perfMark(){
 let fitKey = '';
 function fitFxNames(force){
   const grid = $('#fxgrid'), first = grid.querySelector('.fx');
-  if (!first || ui.tab !== 'perform' || !first.clientWidth) return;
+  if (!first || (ui.tab !== 'perform' && !ui.wide) || !first.clientWidth) return;
   const key = ui.bank + ':' + first.clientWidth + 'x' + first.clientHeight;
   if (!force && key === fitKey) return;
   fitKey = key;

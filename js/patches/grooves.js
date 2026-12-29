@@ -898,10 +898,10 @@
     if (sec.hidden){ closeDrop(); return; }
     const view = ui.libView || 'list', g = cur(), h = hostOf(), L = list(), r = filt(), st = byStyle();
     ui.libSel = g.id;
-    $('#lbrowse').hidden = view !== 'list';
-    $('#lgroove').hidden = view !== 'groove';
+    $('#lbrowse').hidden = view !== 'list' && !ui.wide;   // wide.js: on a computer the list and the groove show side by side
+    $('#lgroove').hidden = view !== 'groove' && !ui.wide;
     $('#libHead').textContent = '> ' + (ui.libNow ? 'NOW: ' + ui.libNow : `GROOVE LIBRARY · ${LIB.length} GROOVES`);
-    if (view === 'list'){
+    if (view === 'list' || ui.wide){
       $$('#lmode .btn').forEach(b => b.classList.toggle('on', (b.dataset.v === 'style') === st));
       $('#lfiltBtn').innerHTML = `<small>${st ? 'STYLE' : 'REGION'}</small><span>${filtName(r)}</span><b>${L.length} ▾</b>`;
       let rows = '', lastR = '';
@@ -914,7 +914,7 @@
       });
       $('#llist').innerHTML = rows;
       const on = $('#llist .lrow.on'); if (on && lScroll){ on.scrollIntoView({block:'center'}); lScroll = false; }
-      return;
+      if (!ui.wide) return;
     }
     /* groove page */
     const i = L.findIndex(x => x.id === g.id);

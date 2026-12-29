@@ -16,7 +16,7 @@
 
   function renderSteps(){
     const sec = $('#tab-steps'); if (!sec) return;
-    sec.hidden = ui.tab !== 'steps';
+    sec.hidden = ui.tab !== 'steps' && !(ui.wide && ui.wide.has('steps'));   // wide.js: on a computer this sits beside other pages
     if (sec.hidden) return;
     const n = S.len / 16, p = Math.min(ui.page, n - 1), off = p * 16;
     const k = kit(), role = S.roles && S.roles[p] ? ' · ' + String(S.roles[p]).toUpperCase() : '';
