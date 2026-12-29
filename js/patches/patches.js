@@ -11,6 +11,7 @@ const PATCHES = [
   'stepview.js',         // FULL VIEW: one pattern's drum and bass steps on a page of their own
   'layout.js',           // five tabs: BEAT (PADS · GRID · BASS · PO views), LIB, SONG, PERFORM, OUT; STYLE and KIT menus; ? guide
   'riddim.js',           // SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI
+  'cloud.js',            // KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist
   // 'example-patch.js',
 ];
 const PATCH_V = (document.currentScript && new URL(document.currentScript.src, location.href).searchParams.get('v')) || WOPR_VERSION;

@@ -2,7 +2,7 @@
    Adds a SEND TO RIDDIM button to the OUT tab. It plays the beat (and bass) into a Teenage Engineering EP-40 over USB MIDI
    and tells you when to hold RECORD. The Riddim follows the tempo sent from here.
    Drums go to group A on channel 10. Bass goes out on channel 2, so it can play one group B pad as notes.
-   Needs a browser with Web MIDI: Chrome on a computer.
+   Needs a browser with Web MIDI: Chrome on a computer, or the MIDIWeb Browser app on an iPhone.
    All files share one global scope: anything defined in an earlier file can be used here. */
 (() => {
   /* app MIDI note -> [Riddim note, pad]. Group A starts at 36 with the dot pad, so pad 1 is 39. */
@@ -129,7 +129,7 @@
   A.riddim = () => { el('rdPanel').hidden = false; part = hasBass() ? 'both' : 'drums'; msg(dev() ? 'CONNECTED' : 'PLUG IN THE RIDDIM, THEN PRESS CONNECT'); draw(); };
   A.rdClose = () => { halt(); el('rdCue').hidden = true; el('rdPanel').hidden = true; };
   A.rdCon = async () => {
-    if (!navigator.requestMIDIAccess){ msg('THIS BROWSER CAN\'T SEND MIDI. OPEN THE APP IN CHROME ON YOUR COMPUTER.'); return; }
+    if (!navigator.requestMIDIAccess){ msg('THIS BROWSER CAN\'T SEND MIDI. USE CHROME ON A COMPUTER, OR THE MIDIWEB BROWSER APP ON AN IPHONE.'); return; }
     try { midi = await navigator.requestMIDIAccess(); midi.onstatechange = pick; pick(); }
     catch(_){ msg('MIDI WAS NOT ALLOWED. PRESS CONNECT AGAIN AND CHOOSE ALLOW.'); }
   };
@@ -155,7 +155,7 @@
   on('ready', () => {
     const out = document.querySelector('#outPanel'); if (!out) return;
     out.insertAdjacentHTML('afterbegin', `<div class="ogrp"><h3>TO THE RIDDIM</h3><div class="row"><button class="btn" data-act="riddim">SEND TO RIDDIM</button></div>
-      <p class="note">Records this beat and bass into the EP-40 over USB. Needs Chrome on a computer.</p></div>`);
+      <p class="note">Records this beat and bass into the EP-40 over USB. Use Chrome on a computer, or the MIDIWeb Browser app on an iPhone.</p></div>`);
     document.body.insertAdjacentHTML('beforeend', `
       <div id="rdPanel" role="dialog" aria-label="Send to Riddim" hidden><div class="rdin">
         <div class="rdhd"><b>SEND TO RIDDIM</b><button class="btn" data-act="rdClose">CLOSE</button></div>
@@ -198,6 +198,6 @@
       </style>`);
     el('rdOut').addEventListener('change', e => { outId = e.target.value; draw(); });
     const g = document.querySelector('#tab-guide section');
-    if (g) g.insertAdjacentHTML('beforebegin', '<section><h2>SEND TO RIDDIM</h2><p>On the OUT tab. Records the beat and bass into a Teenage Engineering EP-40 over USB, in Chrome on a computer. The Riddim follows the tempo from here, and the screen says when to hold RECORD and when to let go. Do the first-time setup on that page once.</p></section>');
+    if (g) g.insertAdjacentHTML('beforebegin', '<section><h2>SEND TO RIDDIM</h2><p>On the OUT tab. Records the beat and bass into a Teenage Engineering EP-40 over USB. Use Chrome on a computer, or the MIDIWeb Browser app on an iPhone. The Riddim follows the tempo from here, and the screen says when to hold RECORD and when to let go. Do the first-time setup on that page once.</p></section>');
   });
 })();
