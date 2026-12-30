@@ -1,6 +1,17 @@
 # WOPR Beat Machine
 
-A drum-pattern generator for phone and computer, for the Pocket Operator PO-35, with a WarGames look.
+A drum-pattern generator for phone and computer, for the Pocket Operator PO-35, with a WarGames look. It also plays into a Teenage Engineering EP-40 Riddim over USB.
+
+**Open the app:** https://matthelm88.github.io/wopr-beats/
+
+The version number sits next to the WOPR title. The current version is V52.
+
+## What's new
+
+- **V52:** search the help behind the **?** button, and the app lights up the buttons to press.
+- **V51:** wide layout on an iPad held sideways.
+- **V50:** RIDDIM SCENES turns a song into scenes in an EP-40 project file.
+- **V49:** RIDDIM LIVE plays the beat on the EP-40 as you edit it, and PADS IN enters notes from its pads.
 
 ## Files
 
@@ -38,3 +49,5 @@ A patch can add button actions (`A.name = ...`), run after every redraw (`on('re
 Upload only the files that changed (GitHub: **Add file → Upload files**, drag them in, **Commit changes**). Keep the folder structure: files in `js/` go in the `js` folder.
 
 Each script tag ends in `?v=52`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=53`) and upload `index.html` too, so phones load the new files instead of old cached copies.
+
+After you commit, GitHub publishes the site by itself. The **Actions** tab shows a green tick when it's done. If the app still shows the old version after that, refresh the page.
