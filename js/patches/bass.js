@@ -222,6 +222,7 @@
     let dur = g * d * .92;
     if (g <= 1 && B.n[nx] !== null && B.n[nx] !== undefined && B.s[nx]) dur = d * 1.05;   // legato into a slide
     bassPlay(base(B) + o, t, dur, B.a[idx], !!B.s[idx]);
+    emit('bassnote', base(B) + o, t, dur, B.a[idx], idx);     // live.js sends it to the Riddim
   }
   const _ps = playStep;
   playStep = function(idx, t){
@@ -230,7 +231,8 @@
     if (!S.bass || bh === 'mute' || ui.poSolo || (drumSolo && bh !== 'solo')) return;
     try { bassStep(idx, t); } catch(err){ console.error('[WOPR bass]', err); }
   };
-  function previewNote(o){ try { audio(); bassPlay(base(S.bass) + o, AC.currentTime + .01, .3, 0, false); } catch(_){} }
+  function previewNote(o){ try { audio(); bassPlay(base(S.bass) + o, AC.currentTime + .01, .3, 0, false); emit('bassnote', base(S.bass) + o, AC.currentTime, .3, 0, -1); } catch(_){} }
+  window.BASS = {base, inKey};                              // live.js turns notes from the Riddim into steps with these
 
   /* ---------- text and MIDI for the FM-1 ---------- */
   function noteTxt(B, j){

@@ -150,6 +150,7 @@
     let start = 0;
     return SEC.map(sec => { const pk = PAT[sec], P = S.song.pat[pk], reps = repsOf(sec), e = {sec, pk, P, start, len:P.len, reps, steps:P.len * reps}; start += e.steps; return e; });
   }
+  window.songParts = () => S.song && S.song.pat && S.song.pat.main ? tl().map(e => ({name:SNAME[e.sec], pat:e.pk, P:e.P, reps:e.reps})) : [];   // for scenes.js
   const totalOf = T => T[T.length - 1].start + T[T.length - 1].steps;
 
   /* ---------- playback: PLAY SONG and LOOP borrow the normal clock ---------- */
@@ -172,6 +173,7 @@
     songPlay.ending = true;
     setTimeout(() => { if (songPlay && songPlay.ending && playing){ stop(); say('SONG FINISHED'); } }, Math.max(0, (t - AC.currentTime) * 1000) + 1200);
   }
+  window.songOn = () => !!songPlay;
   const _aa = autoAt;  autoAt = i => songPlay ? null : _aa(i);        // recorded effects belong to the main beat
   const _stop = stop;  stop = function(){ songPlay = null; sq = []; sNow = null; _stop(); };
   function playSong(mode, sec){

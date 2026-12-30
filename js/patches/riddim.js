@@ -11,7 +11,9 @@
   const LOOK = 150, KEY = 'wopr.riddim';
   const cfg = Object.assign({oct:0}, store.get(KEY, {}));
   let midi = null, outId = '', part = 'both', run = null, timer = null, muted = false;
-  const dev = () => midi && midi.outputs.get(outId);
+  let sawRid = false;                                         // once a Riddim was here, unplugging it never hands its notes to another device
+  let picked = false;                                         // true once you choose a device from the menu yourself
+  const dev = () => { const d = midi && midi.outputs.get(outId); return d && d.state !== 'disconnected' ? d : null; };
   const hasBass = () => !!(S.bass && S.bass.n && S.bass.n.length === S.len && S.bass.n.some(x => x !== null && x !== undefined));
   const bars = () => S.len / 16;
   const el = id => document.getElementById(id);
@@ -63,6 +65,7 @@
   function setMute(v){ muted = v; if (v && run) quiet(run.d, performance.now() + LOOK + 20); }
   function begin(p){
     const d = dev(); if (!d) return;
+    emit('riddimtake');                                       // live play steps aside while a recording runs
     const step = 60000 / S.tempo / 4, ck = step / 6, len = S.len * step;
     if (!run){
       if (playing) stop();
@@ -120,11 +123,13 @@
       + (part === 'bass' ? ' Then tap pad 1 and press KEYS.' : '') + (Math.round(S.swing) === 67 ? ' This beat is triplets: press TIMING and turn X to 1/8T first.' : '');
     el('rdBassSet').hidden = part === 'drums'; el('rdOct').textContent = cfg.oct > 0 ? '+' + cfg.oct : String(cfg.oct);
   }
+  const isRid = x => /riddim|ep.?40/i.test(x.name), there = m => [...m.values()].filter(x => x.state !== 'disconnected');
   function pick(){
-    const o = [...midi.outputs.values()];
-    if (!o.some(x => x.id === outId)){ const r = o.find(x => /riddim|ep.?40/i.test(x.name)) || o[0]; outId = r ? r.id : ''; }
+    const o = there(midi.outputs), now = o.find(x => x.id === outId);
+    if (!now || (!isRid(now) && !picked)){ const r = o.find(isRid) || now || (sawRid ? null : o[0]); outId = r ? r.id : ''; }   // a Riddim plugged in later wins over another device
+    if (dev() && isRid(dev())) sawRid = true;
     if (run && !dev()){ run = null; el('rdCue').hidden = true; }
-    msg(o.length ? 'CONNECTED TO ' + dev().name.toUpperCase() : 'NO RIDDIM FOUND. CHECK THE CABLE AND THAT IT IS ON.'); draw();
+    msg(dev() ? 'CONNECTED TO ' + dev().name.toUpperCase() : 'NO RIDDIM FOUND. CHECK THE CABLE AND THAT IT IS ON.'); draw(); emit('riddim');
   }
   A.riddim = () => { el('rdPanel').hidden = false; part = hasBass() ? 'both' : 'drums'; msg(dev() ? 'CONNECTED' : 'PLUG IN THE RIDDIM, THEN PRESS CONNECT'); draw(); };
   A.rdClose = () => { halt(); el('rdCue').hidden = true; el('rdPanel').hidden = true; };
@@ -132,6 +137,11 @@
     if (!navigator.requestMIDIAccess){ msg('THIS BROWSER CAN\'T SEND MIDI. USE CHROME ON A COMPUTER, OR THE MIDIWEB BROWSER APP ON AN IPHONE.'); return; }
     try { midi = await navigator.requestMIDIAccess(); midi.onstatechange = pick; pick(); }
     catch(_){ msg('MIDI WAS NOT ALLOWED. PRESS CONNECT AGAIN AND CHOOSE ALLOW.'); }
+  };
+  /* for live.js: the device, its input side, the note maps and the bass octave shift */
+  window.RIDDIM = {
+    dev, PAD, BCH, shift:bassShift, busy:() => !!run, connect:() => A.rdCon(), supported:() => !!navigator.requestMIDIAccess,
+    input(){ const d = dev(); if (!d) return null; const i = there(midi.inputs); return i.find(x => x.name === d.name) || i.find(isRid) || null; },
   };
   A.rdPart = v => { part = v; draw(); };
   A.rdKick = () => { const d = dev(); if (!d) return msg('CONNECT FIRST'); d.send([0x99, 39, 100]); d.send([0x89, 39, 0], performance.now() + 120); msg('SENT A KICK TO GROUP A, PAD 1'); };
@@ -196,7 +206,7 @@
         #rdCue.hold .btn,#rdCue.go .btn{color:inherit;border-color:currentColor;background:none;text-shadow:none}
         #rdAsk{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
       </style>`);
-    el('rdOut').addEventListener('change', e => { outId = e.target.value; draw(); });
+    el('rdOut').addEventListener('change', e => { outId = e.target.value; picked = true; draw(); emit('riddim'); });
     const g = document.querySelector('#tab-guide section');
     if (g) g.insertAdjacentHTML('beforebegin', '<section><h2>SEND TO RIDDIM</h2><p>On the OUT tab. Records the beat and bass into a Teenage Engineering EP-40 over USB. Use Chrome on a computer, or the MIDIWeb Browser app on an iPhone. The Riddim follows the tempo from here, and the screen says when to hold RECORD and when to let go. Do the first-time setup on that page once.</p></section>');
   });

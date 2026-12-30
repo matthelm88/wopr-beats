@@ -11,8 +11,11 @@ const PATCHES = [
   'stepview.js',         // FULL VIEW: one pattern's drum and bass steps on a page of their own
   'layout.js',           // five tabs: BEAT (PADS · GRID · BASS · PO views), LIB, SONG, PERFORM, OUT; STYLE and KIT menus; ? guide
   'riddim.js',           // SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI
+  'live.js',             // LIVE ON RIDDIM: the running beat plays on the EP-40 as you edit it, and its pads can fill in steps
   'cloud.js',            // KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist
+  'scenes.js',           // RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list
   'wide.js',             // computer layout: a wide window with a mouse gets everything side by side; phones are untouched
+  'help.js',             // HELP behind the ?: search for a task and the buttons to press light up
   // 'example-patch.js',
 ];
 const PATCH_V = (document.currentScript && new URL(document.currentScript.src, location.href).searchParams.get('v')) || WOPR_VERSION;
