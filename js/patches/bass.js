@@ -221,15 +221,16 @@
     const d = stepDur(), nx = (idx + 1) % S.len, g = B.g[idx] || 1;
     let dur = g * d * .92;
     if (g <= 1 && B.n[nx] !== null && B.n[nx] !== undefined && B.s[nx]) dur = d * 1.05;   // legato into a slide
-    const m = base(B) + o + fxBs;                             // fxBs: octave effects move the bass here and on the Riddim
+    if (fxFlip) fxFlip.up = !fxFlip.up;                      // BASS BOUNCE: first note up, the next back down
+    const m = base(B) + o + (fxFlip && fxFlip.up ? 12 : fxBs);                             // fxBs: octave effects move the bass here and on the Riddim
     bassPlay(m, t, dur, B.a[idx], !!B.s[idx]);
     emit('bassnote', m, t, dur, B.a[idx], idx);     // live.js sends it to the Riddim
   }
   const _ps = playStep;
   playStep = function(idx, t){
-    const drumSolo = IDS.some(id => ui.solo[id]), bh = ui.bassHear || 'mix';
-    if (bh !== 'solo' || drumSolo || ui.poSolo) _ps(idx, t);
-    if (!S.bass || bh === 'mute' || ui.poSolo || (drumSolo && bh !== 'solo')) return;
+    const dSolo = drumSolo(), bh = ui.bassHear || 'mix';
+    if (bh !== 'solo' || dSolo || ui.poSolo) _ps(idx, t);
+    if (!S.bass || bh === 'mute' || ui.poSolo || (dSolo && bh !== 'solo')) return;
     const bn = S.bass.n[idx]; if (bn === null || bn === undefined || !heard('bass')) return;   // muted, or an effect holds it back
     try { bassStep(idx, t); } catch(err){ console.error('[Punch Deck bass]', err); }
   };

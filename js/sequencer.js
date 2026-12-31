@@ -6,22 +6,26 @@ let playing = false, timer = null, nextT = 0, gstep = 0, vq = [], cur = null, hi
 const stepDur = () => 60 / S.tempo / 4;
 /* live mutes (liveplay.js draws the buttons): one flag per drum sound, plus 'drums' for the whole group. The bass has its own switch, ui.bassHear */
 const mutes = {};
-const muted = id => id === 'bass' ? ui.bassHear === 'mute' : !!(mutes[id] || mutes.drums);
+/* solos: ui.solo has one flag per drum sound plus 'drums' for the group; the bass solo is ui.bassHear. A solo beats a mute while it lasts */
+const drumSolo = () => !!ui.solo.drums || IDS.some(id => ui.solo[id]);
+const soloed = id => id === 'bass' ? ui.bassHear === 'solo' : !!(ui.solo[id] || ui.solo.drums);
+const shutOut = id => (drumSolo() || ui.bassHear === 'solo') && !soloed(id);   // something else is soloed
+const muted = id => id === 'bass' ? ui.bassHear === 'mute' : !ui.solo[id] && !!(mutes[id] || (mutes.drums && !ui.solo.drums));
 const heard = id => !muted(id) && (!fxOnly || fxOnly.includes(id)) && (fxCh >= 1 || rnd() < fxCh);   // asked once per hit
 /* one event from plan(), with its effect settings in place while it sounds */
 function playEvent(e, t){
-  fxPm = e.pm || 1; fxLv = e.lv || 1; fxBs = e.bs || 0; fxTom = e.tom ?? null; fxOnly = e.only || null; fxCh = e.ch ?? 1;
+  fxPm = e.pm || 1; fxLv = e.lv || 1; fxBs = e.bs || 0; fxTom = e.tom ?? null; fxOnly = e.only || null; fxCh = e.ch ?? 1; fxFlip = e.flip || null;
   try {
-    if (e.voice){ if (heard(e.voice)) VOICE[e.voice](t); }
+    if (e.voice){ if (heard(e.voice) && !shutOut(e.voice)) VOICE[e.voice](t); }
     else if (e.noise) noiseHit(t);
     else { playStep(e.idx, t); vq.push({t, idx:e.idx}); }
-  } finally { fxPm = 1; fxLv = 1; fxBs = 0; fxTom = null; fxOnly = null; fxCh = 1; }
+  } finally { fxPm = 1; fxLv = 1; fxBs = 0; fxTom = null; fxOnly = null; fxCh = 1; fxFlip = null; }
 }
 function playStep(idx, t){
   const P = S.main;
   if (ui.poSolo){ if (monoAt(P, idx) === ui.poSolo){ hitIdx = idx; try { VOICE[ui.poSolo](t); } finally { hitIdx = -1; } } return; }
   let hits = IDS.filter(id => P[id][idx]);
-  if (IDS.some(id => ui.solo[id])) hits = hits.filter(id => ui.solo[id]);
+  if (drumSolo()) hits = hits.filter(soloed);
   if (ui.mono && hits.length) hits = hits.filter(id => !muted(id));
   if (ui.mono && hits.length) hits = [MONO_ORDER.find(m => hits.includes(m))];
   hits = hits.filter(heard);

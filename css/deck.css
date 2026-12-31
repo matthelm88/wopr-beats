@@ -1,0 +1,363 @@
+/* Punch Deck · the hardware look (v56): grey plate, square keys, a black display.
+   Everything here sits under html[data-look="deck"]; without that attribute the app is the green terminal in style.css.
+   js/patches/deck.js sets the attribute, draws the display and the knobs, and holds the LOOK switch on the OUT tab. */
+@font-face{font-family:"Deck";src:url(fonts/deck.woff2) format("woff2")}
+@font-face{font-family:"Deck Body";src:url(fonts/body.woff2) format("woff2")}
+@font-face{font-family:"Deck Logo";src:url(fonts/logo.woff2) format("woff2")}
+@font-face{font-family:"Deck Seg";src:url(fonts/seg.woff2) format("woff2")}
+html[data-look]{
+  --f-display:"Deck",sans-serif;--f-body:"Deck Body",sans-serif;--glow:transparent;
+  --hot:#f4500f;--hotT:#170700;--red:#f4500f;
+  --scr:#121213;--scrT:#f4f2ee;--scrD:#98989b;--off:#262629;--off2:#303034;
+  --c1:#ff5a1c;--c2:#f4f2ee;--c3:#3d8bff;--c4:#36c5e8;--c5:#ff5f86;--c6:#ffb31a;--c7:#e23b2e;
+  --bg:var(--ch);--fg:var(--ink);--dim:var(--ink2);--panel:var(--plate);--faint:var(--well);--lit:var(--well);--amber:var(--accT)}
+html[data-look="deck"]{--ch:#bfbfbd;--plate:#e5e3df;--well:#d0cfcc;--line:#969694;--ink:#19191a;--ink2:#454547;--accT:#9c2c00;
+  --key:#e9e7e3;--keyT:#19191a;--key2:#d2d0cc;--sel:#262627;--selT:#fff;--act:#2a2a2b;--actT:#fff;--pad:#2a2a2b;--padT:#fff;--padN:#c4c4c6;color-scheme:light}
+html[data-look] body::after{display:none}
+html[data-look] .app{text-shadow:none;animation:none}
+html[data-look] body{letter-spacing:.02em}
+
+/* keycaps */
+html[data-look] :is(.btn,.tbtn,.pad,.fx,.mute,.big,.pob){border:0;border-radius:3px;--gap:rgba(0,0,0,.62);
+  background:linear-gradient(var(--k),var(--k2,var(--k)));color:var(--kT);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--hi,.55)),inset 0 -2px 0 rgba(0,0,0,.13),0 0 0 1px var(--gap),0 2px 3px 1px rgba(0,0,0,.28)}
+html[data-look] :is(.btn,.tbtn){--k:var(--key);--k2:var(--key2);--kT:var(--keyT)}
+html[data-look] :is(.btn,.tbtn,.pad,.fx,.mute,.big):active{transform:translateY(1px);filter:brightness(.92)}
+html[data-look] :is(.btn,.tbtn):disabled{opacity:1;color:color-mix(in srgb,var(--kT) 58%,var(--k));box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+html[data-look] .btn.on{--k:var(--sel);--k2:var(--sel);--kT:var(--selT)}
+html[data-look] :is(#actions,#bact,.moves) .btn:not(.on){--k:var(--act);--k2:var(--act);--kT:var(--actT);--hi:.18}
+html[data-look] :is(.big,.moves .song,.play.on,#latchBtn.on,.btn.rec.on,.btn.lvrec,#padShuffle.on){--k:var(--hot)!important;--k2:var(--hot)!important;--kT:var(--hotT)!important;--hi:.35;background:var(--k);color:var(--kT)!important}
+html[data-look] .btn.rec:not(.on){color:var(--accT)}
+[data-look="deck"] .btn.rec:not(.on),
+html[data-look] .seg{gap:3px}
+html[data-look] .cyc small{opacity:.82;letter-spacing:.06em;font-size:.66em}
+html[data-look] .pages .btn.ph:not(.on),html[data-look] .banks .btn.lit:not(.on){color:var(--keyT);box-shadow:inset 0 -3px 0 var(--hot),0 0 0 1px var(--gap)}
+html[data-look] .defcon .btn[data-v="2"].on,html[data-look] .defcon .btn[data-v="1"].on{--k:var(--hot);--k2:var(--hot);--kT:var(--hotT)}
+
+/* pads: label in the corner, like the numbers on the keys */
+html[data-look] :is(.pad,.fx,.mute,.pob){border-radius:4px;--k:var(--pad);--kT:var(--padT);--hi:.2}
+html[data-look] :is(.pad,.fx,.pob) :is(.n,.g){color:var(--padN)}
+html[data-look] .fx .nm{font-weight:400;line-height:.95}
+html[data-look] :is(.pad.on,.fx.on,.pob.on){--k:#f4500f;--kT:#170700}
+html[data-look] :is(.pad.on,.fx.on,.pob.on) :is(.n,.g){color:inherit}
+html[data-look] :is(.pad,.pob).ph{box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(0,0,0,.5)}
+html[data-look] .fx.auto{color:var(--padT);box-shadow:inset 0 -4px 0 #f4500f,0 0 0 1px var(--gap)}
+html[data-look] .fx.armed{color:var(--padT);box-shadow:0 0 0 3px #f4500f}
+
+html[data-look] :is(.pad,.fx,.mute,.pob,.big){box-shadow:inset 0 1px 0 rgba(255,255,255,var(--hi)),inset 1px 0 0 rgba(255,255,255,calc(var(--hi)*.4)),inset 0 -4px 0 rgba(0,0,0,.2),inset -1px 0 0 rgba(0,0,0,.2),0 0 0 1.5px var(--gap),0 4px 5px 1px rgba(0,0,0,.32)}
+html[data-look] .fx .nm{letter-spacing:0}
+
+/* the black display */
+html[data-look] :is(.mini,#svDrums,#svBass,.bgrid,#sgrid,.perfbar,.console,.runstat,#sstrip){
+  --fg:var(--scrT);--dim:var(--scrD);--line:#3a3a3e;--faint:var(--off);--amber:#ff8450;--bg:var(--scr);color:var(--scrT);background:var(--scr)}
+html[data-look] :is(.mini,#svDrums,#svBass,.bgrid,#sgrid){padding:7px;border-radius:4px;box-shadow:inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.35)}
+html[data-look] :is(.cell,.bc,.scell,.mc,.pstrip i){border:0;border-radius:2px;background:var(--off)}
+html[data-look] :is(.bc.root){background:var(--off2)}
+html[data-look] :is(.cell,.mc,.bc,.scell).on{background:var(--lc,var(--c1));box-shadow:none}
+html[data-look] .bc.on{--lc:var(--c1)} html[data-look] .bc.on.acc{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+html[data-look] .bc.tail{background:var(--c1);opacity:.4}
+html[data-look] :is([data-t="kick"],[data-v="kick"]){--lc:var(--c1)}
+html[data-look] :is([data-t="snare"],[data-v="snare"]){--lc:var(--c2)}
+html[data-look] :is(.cell,.mc,.scell):is([data-t="chat"],[data-v="chat"],[data-t="x"]){--lc:var(--c3)}
+html[data-look] :is(.cell,.mc,.scell):is([data-t="ohat"],[data-v="ohat"]){--lc:var(--c4)}
+html[data-look] :is(.cell,.mc,.scell):is([data-t="perc"],[data-v="perc"]){--lc:var(--c5)}
+html[data-look] :is(.cell,.mc,.scell):is([data-t="tom"],[data-v="tom"]){--lc:var(--c6)}
+html[data-look] :is(.cell,.mc,.scell):is([data-t="crash"],[data-v="crash"]){--lc:var(--c7)}
+html[data-look] :is(.cell,.bc,.scell,.pstrip i).ph{outline:0;background:#4a4a50}
+html[data-look] .mc.ph{background:#4a4a50!important}
+html[data-look] :is(.cell,.bc,.scell).on.ph,html[data-look] .mc.on.ph{background:#fff!important}
+html[data-look] :is(.mlabel.sel,.svl.sel){background:#f4f2ee!important;color:#121213!important;border-radius:2px}
+html[data-look] .svl.sel small{color:#121213!important}
+html[data-look] .hdr{color:#77777b}html[data-look] .hdr.beat{color:var(--scrT)}
+html[data-look] .mini{height:14cqh}
+html[data-look] .console{height:max(26px,4.6cqh);padding:0 10px;border-radius:4px;font-size:clamp(14px,2.9cqh,20px);letter-spacing:.05em}
+html[data-look] .perfbar{padding:0 8px;border-radius:4px;height:max(28px,5cqh)}
+html[data-look] .runstat{align-self:stretch;border-radius:4px;padding:0 9px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:14px}
+html[data-look] .tempo b{font-family:"Deck Seg";font-size:19px;background:var(--scr);color:var(--scrT);border-radius:4px;height:100%;padding:0 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:62px}
+html[data-look] .tempo b::after{font-family:"Deck";font-size:10px;line-height:1;color:var(--scrD);letter-spacing:.1em}
+
+/* plates and lettering */
+html[data-look] .top{background:var(--plate);border:0;margin-inline:-12px;padding:7px 12px;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+html[data-look] .brand{font-family:"Deck Logo";font-size:19px;letter-spacing:.05em}
+html[data-look] .brand span{font-family:"Deck";font-size:11px;letter-spacing:.08em;color:var(--accT)}
+html[data-look] .ver{color:inherit}
+html[data-look] .nav{border:0}
+html[data-look] .note b,html[data-look] .guide p{color:inherit}
+html[data-look] :is(.slist,.hpnone,#hpDNote,.hprow small){color:var(--ink2)}
+html[data-look] :is(.wmpanel,.ldpanel){border:0;border-radius:5px;box-shadow:0 0 0 1px #000,0 10px 30px rgba(0,0,0,.45);background:var(--plate)}
+html[data-look] :is(.wmhd){background:var(--plate)}
+html[data-look] :is(.witem,.ditem).on{background:var(--sel);color:var(--selT)}html[data-look] :is(.witem,.ditem).on small{color:inherit}
+
+/* wide */
+html[data-look].wide .app{column-gap:0;padding-inline:0}
+html[data-look].wide .top{margin:0;padding:10px 16px;box-shadow:none}
+html[data-look].wide .nav{background:var(--plate);padding:10px 16px 10px 0}
+html[data-look].wide .mid{border-top:1px solid rgba(0,0,0,.45);padding-inline:16px}
+html[data-look].wide .brand{font-size:24px}
+html[data-look].wide #tab-bass{border-top:0;padding-top:2px}
+html[data-look].wide #wPick{position:relative}
+html[data-look].wide #wPick.wp::after{content:"";border-radius:4px;background:radial-gradient(circle,#0f0f10 0 2.1px,transparent 2.6px) 0 0/8px 8px,var(--grl,#77777a);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+html[data-look].wide .runstat{display:none}
+html[data-look] .tbtn{white-space:nowrap}
+@media (max-width:560px){
+html[data-look] .top{gap:6px}
+html[data-look] .brand{font-size:15px;letter-spacing:.02em;line-height:1.1}
+html[data-look] .brand span{font-size:10px;letter-spacing:.02em}
+html[data-look] .top .tbtn{padding:2px 6px;font-size:15px}
+html[data-look] .hright,html[data-look] .hist{gap:4px}
+html[data-look] .hist{font-size:15px}
+}
+html[data-look] #actions .btn{gap:.35em;font-size:clamp(12px,2.6cqh,19px)}
+
+/* ---------- keycaps: a square cap in a dark rim ---------- */
+html[data-look] :is(.pad,.fx,.mute,.pob,.big,#wPick .btn,#trackbar .btn,#actions .btn,.runbar .btn,#bact .btn,.dkk){
+  --rim:#19191a;border:solid transparent;border-width:2px 3px 5px;border-radius:6px;
+  background:linear-gradient(165deg,var(--k),var(--k2)) padding-box,var(--rim) border-box;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 4px 5px 1px rgba(0,0,0,.33);color:var(--kT)}
+html[data-look] :is(.pad,.fx,.mute,.pob){--k:#3b3b3d;--k2:#29292b;--kT:#fff}
+html[data-look] :is(.pad.on,.fx.on,.pob.on,.big,.play.on,#latchBtn.on,.btn.rec.on,.btn.lvrec,#padShuffle.on,.moves .song){--k:#ff6a2b!important;--k2:#ee4a0c!important;--rim:#8f2a03!important;--kT:#170700!important}
+html[data-look] :is(#actions,#bact) .btn:not(.on),html[data-look] #trackbar .btn:not(.on){--k:#3b3b3d;--k2:#29292b;--kT:#fff}
+html[data-look] :is(#actions,#bact,#trackbar) .btn.on{--k:#f3f1ed;--k2:#dddbd7;--kT:#19191a;--rim:#8b8a87}
+html[data-look] #actions .btn:disabled{--kT:#8f8f92;color:#8f8f92}
+html[data-look] #wPick .btn{--k:#aeada9;--k2:#989794;--kT:#19191a;--rim:#5f5e5d}
+html[data-look] #wPick .btn.on{--k:#f5f3ef;--k2:#dfddd9;--rim:#8b8a87}
+html[data-look] .runbar .btn{--k:#f3f1ed;--k2:#dddbd7;--rim:#8b8a87}
+html[data-look] .runbar .play:not(.on){--k:#aeada9;--k2:#989794;--rim:#5f5e5d}
+html[data-look] .fx.auto{box-shadow:0 0 0 2px #f4500f}html[data-look] .fx.armed{box-shadow:0 0 0 3px #f4500f}
+html[data-look] :is(.pad,.pob).ph{box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(0,0,0,.5)}
+html[data-look] .mute.off{--k:#c4c3bf;--k2:#c4c3bf;--kT:#6b2408;--rim:#8b8a87}
+/* the small light over a key */
+html[data-look] :is(.pad,#wPick .btn){position:relative;overflow:visible}
+html[data-look] :is(.pad,#wPick .btn)::before{content:"";position:absolute;left:50%;top:-12px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#5c2a20;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+html[data-look] :is(.pad,#wPick .btn).on::before{background:#ff3a1a;box-shadow:0 0 5px 1px #ff3a1a}
+
+/* ---------- plate: logo, speaker, small keys ---------- */
+html[data-look] .brand{font-family:"Deck Logo",sans-serif;letter-spacing:-.005em;line-height:1;align-items:flex-start;color:#19191a}
+html[data-look] .brand span{font-family:"Deck",sans-serif;letter-spacing:.1em}
+html[data-look] #dkGrille{background:radial-gradient(circle at 4px 4px,#0d0d0e 0 2.2px,#5d5d60 2.8px,transparent 3.2px) 2px 2px/8px 8px,#838386}
+
+/* ---------- display ---------- */
+#dkStat,#dkKnobs,#dkGrille{display:none}
+html[data-look] #dkStat{color:#f4f2ee}
+html[data-look] .dks{background:none;border:0;padding:0;margin:0;color:inherit;text-align:left;cursor:pointer;font-family:var(--f-display);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html[data-look] .dks::after{content:" ▾";font-size:.7em;color:#98989b}
+html[data-look] .dks.k{color:#ff6a2b}html[data-look] .dks.d{color:#b4b4b7}
+html[data-look] #dkBpm{font-family:"Deck Seg";font-weight:400;line-height:1;white-space:nowrap}
+html[data-look] #dkBpm small{font:12px/1 "Deck Body";color:#98989b;margin-left:6px;letter-spacing:.06em}
+html[data-look] #dkRing path{fill:#2c2c30}html[data-look] #dkRing path.on{fill:#ff5a1c}html[data-look] #dkRing path.now{fill:#fff}
+html[data-look] .dki{width:18px;height:18px;flex:none;display:block}
+html[data-look] .bc.on{--lc:#9be15d}html[data-look] .bc.tail{background:#9be15d}
+
+/* ---------- knobs ---------- */
+html[data-look] .knob{background:none;border:0;padding:0;margin:0;color:#19191a;cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;font-family:var(--f-display);overflow:visible}
+html[data-look] .knob i{position:relative;display:block;height:var(--kn,48px);width:var(--kn,48px);border-radius:50%;background:var(--ring);box-shadow:0 5px 7px rgba(0,0,0,.42),0 0 0 1px rgba(0,0,0,.4)}
+html[data-look] .knob i::before{content:"";position:absolute;inset:17%;border-radius:50%;background:radial-gradient(circle at 38% 30%,var(--h),var(--m) 60%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+html[data-look] .knob i::after{content:"";position:absolute;left:calc(50% - 1px);top:5%;width:2.5px;height:24%;background:var(--n);transform-origin:50% 188%;transform:rotate(var(--r,0deg))}
+html[data-look] .knob span{font-size:12px;line-height:1;letter-spacing:.05em;white-space:nowrap}
+.knob.w{--ring:#d9d7d3;--h:#fff;--m:#e6e4e0;--n:#19191a}.knob.g{--ring:#8f8e8b;--h:#c9c8c4;--m:#a5a4a1;--n:#19191a}.knob.o{--ring:#d84309;--h:#ff8a55;--m:#f4500f;--n:#fff}.knob.b{--ring:#1c1c1d;--h:#5a5a5d;--m:#29292b;--n:#fff}
+
+/* ---------- phone and upright iPad ---------- */
+html[data-look]:not(.wide) .top{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:8px 12px 7px;align-items:center}
+html[data-look]:not(.wide) .brand{grid-area:1/1;font-size:clamp(32px,10.4vw,58px);display:block;white-space:nowrap}
+html[data-look]:not(.wide) .brand span{position:static;font-size:11px;display:none}
+html[data-look]:not(.wide) #dkGrille{display:block;position:absolute;right:0;top:0;width:clamp(64px,17vw,200px);height:calc(6px + clamp(32px,10.4vw,58px))}
+html[data-look]:not(.wide) #back{grid-area:2/1;justify-self:start}
+html[data-look]:not(.wide) .hright{grid-area:2/2}
+html[data-look]:not(.wide) .top .tbtn{min-height:30px;font-size:15px;padding:0 9px}
+html[data-look]:not(.wide) #tab-machine:not([hidden]){display:grid;grid-template-columns:clamp(44px,13.5cqw,96px) repeat(4,minmax(0,1fr)) clamp(52px,15cqw,110px);
+  grid-template-rows:auto auto auto auto auto 10px repeat(4,minmax(0,1fr)) auto;gap:0 9px;position:relative}
+html[data-look]:not(.wide) #tab-machine>*{grid-column:1/-1}
+html[data-look]:not(.wide) #tab-machine>.bviews{grid-row:1;margin-bottom:7px;height:30px}
+html[data-look]:not(.wide) #dkStat{display:grid;grid-row:2;grid-template-columns:minmax(0,1.25fr) auto 42px;grid-template-rows:auto auto;gap:3px 10px;align-items:center;margin-inline:-12px;padding:9px 14px 5px;background:#111112}
+html[data-look]:not(.wide) .dks{font-size:17px;line-height:20px}html[data-look]:not(.wide) .dks.d{font-size:13px}
+html[data-look]:not(.wide) #dkBpm{grid-area:1/2;font-size:21px;text-align:right}
+html[data-look]:not(.wide) .dks.k{grid-area:2/1}
+html[data-look]:not(.wide) #dkSteps{grid-area:2/2;text-align:right}
+html[data-look]:not(.wide) #dkRing{grid-area:1/3/3/4;width:42px;height:42px}
+html[data-look]:not(.wide) #dkHear{display:none}
+html[data-look]:not(.wide) #mini{grid-row:3;margin-inline:-12px;border-radius:0;box-shadow:none;background:#111112;padding:4px 14px;height:clamp(84px,17cqh,170px);grid-template-columns:26px repeat(16,minmax(0,1fr))}
+html[data-look]:not(.wide) #mini .mlabel{padding:0;justify-content:center;background:none!important}
+html[data-look]:not(.wide) #mini .mlabel svg{height:100%;max-height:16px;width:auto}
+html[data-look]:not(.wide) #mini .mlabel.sel svg{filter:drop-shadow(0 0 3px #fff)}
+html[data-look]:not(.wide) #tab-machine>.console{grid-row:4;margin-inline:-12px;border-radius:0;height:22px;padding:0 14px 5px;font-size:14px;color:#b4b4b7;box-shadow:0 1px 0 rgba(255,255,255,.5)}
+html[data-look]:not(.wide) #tab-machine>#pages:not([hidden]){grid-row:5;margin-top:7px;height:28px}
+html[data-look]:not(.wide) #wPick:not([hidden]){display:grid;grid-row:5;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:36px;margin-top:17px}
+html[data-look]:not(.wide) #tab-machine:has(#pages:not([hidden])){grid-template-rows:auto auto auto auto auto auto 10px repeat(4,minmax(0,1fr)) auto}
+html[data-look]:not(.wide) #wPick .btn{font-size:14px;padding:0;letter-spacing:0}
+html[data-look]:not(.wide) #wPick .btn small{display:none}
+html[data-look]:not(.wide) #setrow,html[data-look]:not(.wide) #tab-machine>.row:has(#defcon){display:none}
+html[data-look]:not(.wide) #padwrap{display:contents}html[data-look] .padhead{display:none}
+html[data-look]:not(.wide) #padwrap[hidden]{display:none!important}
+html[data-look]:not(.wide) #pads{grid-column:2/6;grid-row:-6/-2;gap:15px 9px;padding-top:9px}
+html[data-look] .pad{align-items:flex-start;justify-content:flex-start;padding:4px 6px}
+html[data-look] .pad .n{position:static;font-size:clamp(17px,2.6cqh,24px);line-height:1;color:inherit}html[data-look] .pad .s{display:none}
+html[data-look]:not(.wide) #trackbar:not([hidden]){grid-column:1;grid-row:-6/-2;display:grid;height:auto;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr));gap:9px 5px;padding-top:9px}
+html[data-look] #trackbar .btn{padding:0;font-size:14px;letter-spacing:0;overflow:hidden;height:auto}
+html[data-look]:not(.wide) #trackbar .btn:not([data-act="shl"],[data-act="shr"]){grid-column:1/-1}
+html[data-look]:not(.wide) #gen{grid-column:6;grid-row:-6/-4;height:auto;margin:9px 0 6px}
+html[data-look] #gen{padding:8px 7px;align-items:flex-start;justify-content:flex-start;overflow:hidden}
+html[data-look] #gen :is(.die,small){display:none}html[data-look] #gen .bigtxt{white-space:normal;text-align:left;font-size:clamp(17px,2.7cqh,24px);line-height:1.15;letter-spacing:.02em;display:block;width:min-content}
+html[data-look] #actions .die{display:none}
+html[data-look] #actions .btn{font-size:14px;padding:0;letter-spacing:0;height:auto}
+html[data-look]:not(.wide) #actions{display:contents}
+html[data-look]:not(.wide) #actions .btn{grid-column:6}
+html[data-look]:not(.wide) #actions [data-act="vary"]{grid-row:-4/-3;margin:9px 0 6px}
+html[data-look]:not(.wide) #actions [data-act="mv"],html[data-look]:not(.wide) #actions [data-act="reset"]{grid-row:-3/-2;margin:9px 0 0}
+html[data-look] #actions [data-act="reset"]{visibility:hidden}
+html[data-look] .dkmoves #actions [data-act="reset"]{visibility:visible}
+html[data-look]:not(.wide) .dkmoves #actions [data-act="mv"]{display:none}
+html[data-look]:not(.wide) #actions [data-act="moves"]{grid-column:5/-1;grid-row:-2;margin:14px 0 6px;font-size:16px;align-self:stretch}
+html[data-look]:not(.wide) #dkKnobs{display:grid;grid-column:1/5;grid-row:-2;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;--kn:clamp(38px,6.4cqh,64px)}
+html[data-look]:not(.wide) #moves:not([hidden]){grid-column:1/6;grid-row:-6/-2;margin-top:9px}
+html[data-look] .moves .btn{font-size:clamp(12px,2.1cqh,17px)}html[data-look] .moves .die{display:none}
+html[data-look] .moves .mvlab b{font-size:.9em}
+html[data-look]:not(.wide) .runbar{height:50px}html[data-look]:not(.wide) .runstat{flex:1 1 0}
+html[data-look]:not(.wide) .navtabs{height:34px}
+html[data-look]:not(.wide) .nav{padding-bottom:8px;gap:9px}
+html[data-look]:not(.wide) #tab-machine:has(#pages:not([hidden]))>#wPick:not([hidden]){grid-row:6}
+
+/* ---------- wide: computer, and iPad held sideways ---------- */
+html[data-look].wide .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;position:relative;
+  --pl:clamp(74px,14vh,150px);--lcd:clamp(200px,38vh,460px);--G:14px;
+  --K:min(calc((100dvh - var(--pl) - var(--lcd) - 28px)/4 - 18px),calc((100vw - 500px)/8 - 8px))}
+html[data-look].wide:not([data-scr="beat"]) .app{--pl:72px}
+html[data-look].wide .top{grid-row:1;height:var(--pl);padding:0 0 0 24px;display:flex;justify-content:flex-start;gap:12px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.35)}
+html[data-look].wide .brand{font-size:calc(var(--pl)*.64)!important;order:0;padding:0;flex-direction:row;align-items:baseline;gap:16px;margin-right:auto;margin-top:-.06em}
+html[data-look].wide .brand span{font-size:13px!important;letter-spacing:.12em}
+html[data-look].wide .ver{position:static;font-size:13px}
+html[data-look].wide #dkGrille{display:block;align-self:stretch;width:clamp(90px,17vw,340px);order:9}
+html[data-look].wide .top .tbtn{min-height:36px;min-width:36px;font-size:15px}
+html[data-look].wide #back{order:1}html[data-look].wide .hright{order:2;margin-right:10px;gap:8px}
+html[data-look].wide.two .brand span{display:none}html[data-look].wide.two .brand{font-size:min(calc(var(--pl)*.64),6.1vw)!important}
+html[data-look].wide .mid{grid-row:2;grid-column:1;border:0;padding:14px 24px}
+html[data-look].wide .nav{grid-row:3;background:none;padding:10px 24px 14px;gap:16px;min-width:0;border-top:1px solid rgba(0,0,0,.25)}
+html[data-look].wide .nav .runbar{height:46px;gap:10px;justify-content:flex-start}
+html[data-look].wide .nav .runstat{display:flex;order:5;flex:0 1 230px}
+html[data-look].wide.two .nav .runstat{display:none}
+html[data-look].wide .play{min-width:110px}
+html[data-look].wide #lvBar{display:flex!important;flex:0 1 330px;height:40px;order:6}
+html[data-look].wide #lvBar .btn{font-size:14px;letter-spacing:.02em}
+html[data-look].wide .navtabs{flex:0 1 420px;height:40px;gap:7px!important;margin-left:auto}
+html[data-look] .navtabs .btn{border-radius:3px}
+
+/* BEAT: the display on top, keys underneath */
+html[data-look].wide[data-scr="beat"] .mid{overflow:hidden;padding:0 24px;column-gap:var(--G);row-gap:0;align-content:start;
+  grid-template-columns:repeat(2,var(--K)) 0 repeat(4,var(--K)) 0 repeat(2,var(--K)) 0 repeat(4,minmax(0,1fr));
+  grid-template-rows:30px minmax(0,1.9fr) minmax(0,1fr) 10px 28px repeat(4,calc(var(--K) + 18px))!important;height:auto;align-self:stretch}
+html[data-look].wide[data-scr="beat"] .mid::before{content:"";grid-area:1/1/5/-1;margin-inline:-24px;background:linear-gradient(160deg,#1d1d1f,#0a0a0b 45%);box-shadow:inset 0 2px 3px #000,0 1px 0 rgba(255,255,255,.5)}
+html[data-look].wide[data-scr="beat"] :is(#tab-machine,#tab-steps,#tab-bass):not([hidden]){display:contents}
+html[data-look].wide[data-scr="beat"] :is(#tab-perform,#svHead,#monoNote,.wsw,#setrow,#bOut){display:none!important}
+html[data-look].wide[data-scr="beat"]:not([data-ctr="bass"]) :is(#bset,#bnotes,#bgrid){display:none!important}
+html[data-look].wide[data-scr="beat"] #tab-bass>.row:not([id]){display:none!important}
+html[data-look].wide[data-scr="beat"] #tab-machine>.row:has(#defcon){display:none}
+html[data-look].wide[data-scr="beat"] #dkStat{grid-area:1/1/5/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:4px 8px;padding:14px 0 12px;min-height:0;align-items:start}
+html[data-look].wide .dks{font-size:clamp(17px,2.5vh,24px);line-height:1.2;grid-column:1/-1}
+html[data-look].wide .dks.d{font-size:14px;grid-column:auto;min-height:26px}
+html[data-look].wide #dkBpm{grid-column:1/-1;font-size:clamp(30px,6.2vh,60px);margin-block:6px}
+html[data-look].wide #dkRing{grid-column:1/-1;height:100%;width:auto;max-width:100%;min-height:0}
+html[data-look].wide[data-scr="beat"] #tab-machine>.console{grid-area:1/4/2/12;background:none;align-self:center;height:24px;font-size:15px;padding:0;color:#b4b4b7}
+html[data-look].wide[data-scr="beat"] #wTop{grid-area:1/8/2/-1;align-self:end;justify-content:flex-end;gap:10px;height:28px;z-index:1}
+html[data-look].wide[data-scr="beat"] #wPages{height:28px;flex:0 1 auto}html[data-look].wide #wPages .btn{min-width:46px;font-size:14px}
+html[data-look] .wone{display:none}
+html[data-look].wide[data-scr="beat"] #wCtr{display:flex!important;flex:0 0 210px;height:28px}html[data-look].wide #wCtr .btn{font-size:14px}
+html[data-look].wide[data-scr="beat"] #svDrums{grid-area:2/4/3/-1}
+html[data-look].wide[data-scr="beat"] #svBassWrap:not([hidden]){display:flex!important;grid-area:3/4/4/-1;border:0;padding:0}
+html[data-look].wide[data-scr="beat"] #svBassWrap :is(.svbh,#svNotes){display:none}
+html[data-look].wide[data-scr="beat"] :is(#svDrums,#svBass,#bgrid){background:none;box-shadow:none;padding:4px 0;gap:4px;min-height:0;display:grid;grid-template-columns:78px repeat(16,minmax(0,1fr))}
+html[data-look].wide[data-scr="beat"] #svDrums{grid-template-rows:12px repeat(7,minmax(0,1fr))!important}
+html[data-look].wide[data-scr="beat"] #svDrums .hdr{font-size:11px;padding:0}
+html[data-look].wide[data-scr="beat"] #svBass>:is(.hdr,div:first-child){display:none}
+html[data-look].wide[data-scr="beat"] #svBass{grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)}
+html[data-look] #svDrums .svl{justify-content:flex-start;gap:6px;font-size:13px;overflow:hidden}html[data-look] #svDrums .svl small{margin-left:auto}
+html[data-look].wide[data-ctr="drums"][data-scr="beat"] #svDrums{grid-row:2/4}
+html[data-look].wide[data-ctr="drums"][data-scr="beat"] #svBassWrap,html[data-look].wide[data-ctr="bass"][data-scr="beat"] #svBassWrap{display:none!important}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #svDrums{display:none!important}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bgrid{display:grid!important;grid-area:2/4/4/-1}
+html[data-look] .bl{color:#b4b4b7}
+
+html[data-look].wide[data-scr="beat"] #wPick:not([hidden]){grid-area:6/1/10/3;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,var(--K));gap:18px var(--G);height:auto}
+html[data-look].wide[data-scr="beat"] #wPick .btn{font-size:clamp(12px,calc(var(--K)*.19),18px);height:auto;padding:0;letter-spacing:0}
+html[data-look].wide[data-scr="beat"] #wPick .btn small{font-size:11px}
+html[data-look].wide #wPick.wp::after{display:none}
+html[data-look].wide[data-scr="beat"] #padwrap:not([hidden]){display:contents}
+html[data-look].wide[data-scr="beat"] #pads{grid-area:6/4/10/8;grid-template-columns:repeat(4,var(--K));grid-template-rows:repeat(4,var(--K));gap:18px var(--G)}
+html[data-look].wide[data-scr="beat"] #moves:not([hidden]){grid-area:6/4/10/8;padding-bottom:18px}
+html[data-look].wide[data-scr="beat"] #gen{grid-area:6/9/8/10;height:calc(var(--K)*2 + 18px)}
+html[data-look].wide[data-scr="beat"] #actions{display:contents}
+html[data-look].wide[data-scr="beat"] :is(#actions,#trackbar,#bact) .btn{height:var(--K);font-size:clamp(12px,calc(var(--K)*.19),18px);min-width:0}
+html[data-look].wide[data-scr="beat"] #actions [data-act="vary"]{grid-area:8/9}
+html[data-look].wide[data-scr="beat"] #actions [data-act="mv"]{grid-area:9/9}
+html[data-look].wide[data-scr="beat"] #actions [data-act="moves"]{grid-area:9/2;position:relative;z-index:1}
+html[data-look].wide[data-scr="beat"] #actions [data-act="reset"]{grid-area:6/10}
+html[data-look].wide[data-scr="beat"] #trackbar:not([hidden]){grid-area:6/10/10/11;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,var(--K));gap:18px 6px;height:auto}
+html[data-look].wide[data-scr="beat"] #trackbar .btn:is([data-act="lock"],[data-act="solo"]){grid-column:1/-1}
+html[data-look].wide[data-scr="beat"] #trackbar .btn{font-size:clamp(11px,calc(var(--K)*.17),17px)}
+html[data-look].wide[data-scr="beat"] #dkKnobs{grid-area:6/12/7/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--K);--kn:calc(var(--K) - 18px)}
+html[data-look].wide[data-scr="beat"] #bgen{grid-area:7/12/8/14;height:var(--K);padding:0;justify-content:center}
+html[data-look].wide #bgen :is(.die,small){display:none}html[data-look].wide #bgen .bigtxt{font-size:clamp(14px,calc(var(--K)*.22),20px)}
+html[data-look].wide[data-scr="beat"] #bact{display:contents}
+html[data-look].wide[data-scr="beat"] #bact .btn:not([data-act="boct"]){display:none}
+html[data-look].wide[data-scr="beat"] #bact [data-v="-1"]{grid-area:7/14}html[data-look].wide[data-scr="beat"] #bact [data-v="1"]{grid-area:7/15}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bset{display:flex!important;grid-area:6/4/7/8;height:var(--K)}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bset .btn{font-size:clamp(11px,calc(var(--K)*.17),16px);padding:0 2px}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bact .btn{display:inline-flex}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bact .btn:nth-child(1){grid-area:7/4}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bact [data-act="block"]{grid-area:7/5}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bact [data-act="bclr"]{grid-area:7/6}
+html[data-look] #bact .die{display:none}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] :is(#pads,#gen,#trackbar,#actions,#moves,#wPick){display:none!important}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bnotes{display:block!important;grid-area:8/1/10/11;max-height:none;font-size:16px;line-height:1.5}
+/* transport and tabs sit in the lower right, under the knobs */
+html[data-look].wide[data-scr="beat"] .nav{position:absolute;right:24px;bottom:0;padding:0;border:0;display:flex;flex-direction:column;align-items:stretch;gap:0;
+  width:calc(100vw - 48px - var(--K)*8 - var(--G)*11);height:calc(var(--K)*2 + 36px)}
+html[data-look].wide[data-scr="beat"] .nav .runbar{flex:none;height:calc(var(--K)*1.5 + 24px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:var(--K) minmax(0,1fr);gap:16px var(--G)}
+html[data-look].wide[data-scr="beat"] .tempo{display:contents}
+html[data-look].wide[data-scr="beat"] .tempo b{display:none}
+html[data-look].wide[data-scr="beat"] .tempo .btn{grid-row:1;width:auto;height:auto}html[data-look].wide[data-scr="beat"] .tempo [data-act="tdn"]{grid-column:1}html[data-look].wide[data-scr="beat"] .tempo [data-act="tup"]{grid-column:2}
+html[data-look].wide[data-scr="beat"] #play{grid-area:1/3/2/5;height:auto;min-width:0}
+html[data-look].wide[data-scr="beat"] .runstat{display:none}
+html[data-look].wide[data-scr="beat"] #lvBar{grid-area:2/1/3/5;height:auto}
+html[data-look].wide[data-scr="beat"] .navtabs{flex:none;margin:10px 0 0;height:calc(var(--K)*.5 - 14px);min-height:26px}
+html[data-look].wide .navtabs .btn{font-size:clamp(12px,1.9vh,16px)!important}
+/* PO view on a wide screen keeps the plain page */
+html[data-look].wide #tab-po{grid-column:1/-1}
+
+html[data-look].wide[data-scr="beat"] .nav .runbar{align-items:stretch}
+html[data-look]:not(.wide) .mid{margin-inline:-12px;padding-inline:12px}
+html[data-look]:not(.wide) .runstat{font-size:13px;letter-spacing:.01em}
+html[data-look].wide[data-scr="beat"] #lvBar .btn{--rim:#8b8a87;border-width:2px 3px 4px}
+/* short phone screens: Safari with its bars showing */
+@media (max-height:740px){
+html[data-look]:not(.wide) .top{padding:6px 12px 5px;gap:3px 10px}
+html[data-look]:not(.wide) .top .tbtn{min-height:27px;font-size:14px}
+html[data-look]:not(.wide) #tab-machine>.bviews{height:26px;margin-bottom:5px}
+html[data-look]:not(.wide) #dkStat{padding:6px 14px 2px;gap:0 10px}
+html[data-look]:not(.wide) #mini{height:72px;gap:1.5px 2px}
+html[data-look]:not(.wide) #tab-machine>.console{height:18px;padding-bottom:3px;font-size:13px}
+html[data-look]:not(.wide) #wPick:not([hidden]){height:30px;margin-top:14px}
+html[data-look]:not(.wide) #pads{gap:12px 9px;padding-top:7px}
+html[data-look]:not(.wide) #tab-machine:not([hidden]){row-gap:0;grid-template-rows:auto auto auto auto auto 8px repeat(4,minmax(0,1fr)) auto}
+html[data-look]:not(.wide) #dkKnobs{margin-top:9px;--kn:33px}
+html[data-look]:not(.wide) #actions [data-act="moves"]{margin:10px 0 4px}
+html[data-look]:not(.wide) .mid{padding-block:4px}
+html[data-look]:not(.wide) .runbar{height:42px}html[data-look]:not(.wide) .navtabs{height:30px}
+html[data-look]:not(.wide) .nav{padding-block:4px 6px;gap:7px}
+html[data-look] .pad{padding:1px 6px}html[data-look] .pad .n{font-size:16px}
+}
+
+html[data-look].wide #tab-steps>.svgrid,html[data-look].wide #tab-bass>.bgrid{grid-template-columns:78px repeat(16,minmax(0,1fr))}
+html[data-look].wide:not([data-scr="beat"]) #svHead{height:28px;line-height:28px}
+html[data-look] .svl.sel .dki{filter:brightness(0)}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #tab-bass>#bset{grid-area:6/1/7/11;height:var(--K);gap:var(--G)}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #tab-bass>#bset .btn{font-size:clamp(14px,calc(var(--K)*.24),20px)}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bact .btn:nth-child(1){grid-area:7/1}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bact [data-act="block"]{grid-area:7/2}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #bact [data-act="bclr"]{grid-area:7/4}
+html[data-look].wide[data-ctr="bass"][data-scr="beat"] #tab-bass>#bnotes{grid-area:8/1/10/11;height:auto;max-height:none}
+html[data-look] .solo{border:solid transparent;border-width:2px 3px 5px;border-radius:6px;--rim:#5f5e5d;background:linear-gradient(165deg,#aeada9,#989794) padding-box,var(--rim) border-box;color:#19191a;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 4px 5px 1px rgba(0,0,0,.33)}
+html[data-look] .solo.on{--rim:#8f2a03;background:linear-gradient(165deg,#ff6a2b,#ee4a0c) padding-box,var(--rim) border-box;color:#170700}
+/* the version number stays in sight on every size */
+html[data-look]:not(.wide) .brand{overflow:visible}
+html[data-look]:not(.wide) .brand span{display:block;position:absolute;left:84px;top:calc(100% + 12px);font-size:0;line-height:1}
+html[data-look] .brand .ver{font-size:13px;letter-spacing:.06em;position:static}
+html[data-look].wide.two .brand span{display:inline;font-size:0!important}

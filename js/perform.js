@@ -21,17 +21,17 @@ const FXDEF = [
   ['GLTF','GLITCH FAST','PO-28'], ['BLND','BLINDS','PO-28'], ['NOIS','NOISE','PO-28'], ['DLOW','DISTORT LOW','PO-24'],
   ['DHI','DISTORT HIGH','PO-24'], ['DUCK','DUCK','OP-Z'], ['STER','STEREO','OP-Z'], ['TAPE','TAPE STOP','EP-133'],
   ['TREM','TREMOLO','EP-133'], ['PRND','PITCH RANDOM','EP-133'], ['FLFO','FILTER LFO','EP-133'], ['SLCE','SLICE','EP-133'],
-  // BANK 4 · LIVE (v54): these only change which notes play, when and how hard, so all of them reach the Riddim
-  ['S32','STUTTER 32','NOTES'], ['RUP','ROLL FASTER','NOTES'], ['RDN','ROLL SLOWER','NOTES'], ['DBL','DOUBLE TIME','NOTES'],
-  ['BUP','BASS UP','BASS'], ['BDN','BASS DOWN','BASS'], ['BJMP','BASS JUMP','BASS'], ['BSOL','BASS ONLY','BASS'],
-  ['DSOL','DRUMS ONLY','DRUMS'], ['KSOL','KICK ONLY','DRUMS'], ['CHNC','CHANCE','NOTES'], ['BFIL','RANDOM FILL','DRUMS'],
-  ['SWNG','SWING','NOTES'], ['ACNT','ACCENT','NOTES'], ['FDIN','FADE IN','NOTES'], ['FOUT','FADE OUT','NOTES'],
+  // BANK 4 · LIVE (v54, reworked v57): these only change which notes play, when and how hard, so all of them reach the Riddim
+  ['BUP','BASS UP','BASS'], ['BDN','BASS DOWN','BASS'], ['BJMP','BASS JUMP','BASS'], ['BBNC','BASS BOUNCE','BASS'],
+  ['BSOL','BASS ONLY','BASS'], ['DSOL','DRUMS ONLY','DRUMS'], ['KSOL','KICK ONLY','DRUMS'], ['KSNR','KICK + SNARE','DRUMS'],
+  ['HSOL','HATS ONLY','DRUMS'], ['DROP','DROP\u00ADOUT','NOTES'], ['CHNC','CHANCE','NOTES'], ['BFIL','RANDOM FILL','DRUMS'],
+  ['RPTF','REPEAT FADE','NOTES'], ['PBST','PAD BURST','HOLD'], ['FDIN','FADE IN','NOTES'], ['FOUT','FADE OUT','NOTES'],
 ];
 const BANKS = [['K.O','PO-33 · 35'], ['TONE','PO-35 · 32 · 12'], ['CHOP','PO · OP-Z · EP'], ['LIVE','RIDDIM']];
 /* effects made of filters, echo and the like: no notes change, so the Riddim plays on as before (live.js dims them while it is connected) */
 const FXAPP = new Set(['UNI','UNIL','TG','SQSH','EQSW','LPF','LPSW','HPF','HPSW','DIST','CRSH','DLY','FDBK','BLND','NOIS','DLOW','DHI','DUCK','STER','TREM','FLFO','SLCE']);
 /* in HOLD MODE these end the moment you let go: they never move a step, so there is no pattern to finish */
-const FXNOW = new Set(['BUP','BDN','BJMP','BSOL','DSOL','KSOL']);
+const FXNOW = new Set(['BUP','BDN','BJMP','BBNC','BSOL','DSOL','KSOL','KSNR','HSOL']);
 const DRUMS_ONLY = IDS.slice();
 const FXNAME = Object.fromEntries(FXDEF.map(([id, n]) => [id, n]));
 const FXBANK = Object.fromEntries(FXDEF.map(([id], i) => [id, Math.floor(i / 16)]));
@@ -108,16 +108,18 @@ function plan(f, g, base, d){
     case 'OCTU': case 'BUP': return [one(base, 0, true, {bs:12})];
     case 'OCTD': case 'BDN': return [one(base, 0, true, {bs:-12})];
     case 'BJMP': return [one(base, 0, true, {bs:base % 4 >= 2 ? 12 : 0})];
+    case 'BBNC': return [one(base, 0, true, {flip:f})];         // bass.js turns it over on every note it plays
     case 'BSOL': return [one(base, 0, true, {only:['bass']})];
     case 'DSOL': return [one(base, 0, true, {only:DRUMS_ONLY})];
     case 'KSOL': return [one(base, 0, true, {only:['kick']})];
-    // rolls repeat the last step that has a hit, so they never land on silence
-    case 'S32': { const s = lastHit(f); return [one(s, 0, false), one(s, d / 2, false)]; }
-    case 'RUP': case 'RDN': { const c = k % 16, q = Math.floor(c / 4), iv = [2, 1, .5, .25][f.id === 'RUP' ? q : 3 - q], s = lastHit(f), r = [];
-      if (iv > 1) return c % 2 ? [] : [one(s, 0, false)];
-      for (let x = 0; x < 1; x += iv) r.push(one(s, x * d, false));
-      return r; }
-    case 'DBL': return [one(i0 + 2 * k, 0, false), one(i0 + 2 * k + 1, d / 2, false)];
+    case 'KSNR': return [one(base, 0, true, {only:['kick', 'snare']})];
+    case 'HSOL': return [one(base, 0, true, {only:['chat', 'ohat']})];
+    // dropout: on every beat about half of the sounds, bass included, fall silent. It lasts one bar: fxBoundary ends it
+    case 'DROP': { const all = [...IDS, 'bass'];
+      if (!f.keep || base % 4 === 0){ do f.keep = all.filter(() => rnd() < .5); while (f.keep.length > 5 || !f.keep.some(id => ['kick', 'snare', 'chat', 'bass'].includes(id))); }
+      return [one(base, 0, true, {only:f.keep})]; }
+    // the beat you punched in on repeats, quieter each time, until it is nearly gone
+    case 'RPTF': return [one(i0 - i0 % 4 + k % 4, 0, true, {lv:[1, .7, .45, .25, .12][Math.min(4, Math.floor(k / 4))]})];
     // each hit plays or not by chance; the first beat of the pattern always does
     case 'CHNC': return [one(base, 0, true, {ch:base % 16 ? .6 : 1})];
     // the last four steps of each pattern become a new fill every time; the bass plays on
@@ -127,25 +129,11 @@ function plan(f, g, base, d){
       for (let q = 0; q < n; q++) if (q || c === 12 || c === 15 || rnd() < .85)
         r.push({idx:base, voice:['snare','snare','tom','tom','kick'][Math.floor(rnd() * 5)], tom:[0, 1, 1, 2][c - 12], off:q * d / n, sw:q === 0, lv:.7 + .1 * (c - 12)});
       return r; }
-    // off-beat steps come late; a beat that already swings goes straight
-    case 'SWNG': return [one(base, base % 2 && S.swing < 50 ? d * .4 : 0, false)];
-    case 'ACNT': return [one(base, 0, true, {lv:base % 4 ? .5 : 1.25})];
     // fades run to the end of the pattern (or of the next one, if it is nearly over) and stay there until you end them
     case 'FDIN': case 'FOUT': { const c = f.g0 % 16, x = Math.min(1, k / ((c > 12 ? 32 : 16) - c)); return [one(base, 0, true, {lv:Math.max(.05, f.id === 'FDIN' ? x : 1 - x)})]; }
     case 'NOIS': return [one(base), {idx:base, noise:true, off:0, sw:true}];
   }
   return dflt;
-}
-/* the last step at or before the punch-in that has something on it (worked out once per punch) */
-function lastHit(f){
-  if (f.src === undefined){
-    const L = S.len, B = S.bass && S.bass.n && S.bass.n.length === L ? S.bass.n : null; f.src = f.i0;
-    for (let n = 0; n < L; n++){
-      const i = (f.i0 - n + L) % L;
-      if (IDS.some(id => S.main[id][i] && !muted(id)) || (B && B[i] !== null && B[i] !== undefined && !muted('bass'))){ f.src = i; break; }
-    }
-  }
-  return f.src;
 }
 function noiseHit(t){
   LAYER.noise({t:'noise', ft:'bandpass', f:1200 + rnd() * 6000, q:1.4, dec:.04 + rnd() * .09, v:.45}, t, master, 1, 1);
@@ -212,6 +200,7 @@ function fxAudio(f, t, d, g, sw){
 /* On every 16-step downbeat: queued live changes and a queued RESET land here. */
 function fxBoundary(g, t){
   if (recallPending){ recallPending = false; doRecall(); }
+  if (live && live.id === 'DROP' && !fxPending && g - live.g0 >= 8) fxPending = {type:'stop'};   // one bar, then the beat is back by itself
   if (fxPending){ const p = fxPending; fxPending = null; live = p.type === 'swap' ? mkFx(p.id, g) : null; }
   later(t, fxShow);
 }
@@ -226,6 +215,14 @@ function fxStep(g, base, t){
     S.auto[base] = live.id;
   }
   return f;
+}
+
+/* PAD BURST: while the pad is down, in TAP MODE too, the Riddim's drums play from shuffled pads. It is no pattern effect,
+   so it works on top of whatever is playing and REC does not write it down. */
+let fxBurst = null;                                        // app drum note -> the drum note whose pad plays it (live.js reads it)
+function burst(down){
+  if (down && fxBurst) return;
+  fxBurst = down && typeof RIDDIM !== 'undefined' && RIDDIM.shuffle ? RIDDIM.shuffle() : null; fxShow();
 }
 
 /* ---------- pads: starting is instant; stopping or switching waits for the end of the 16-step pattern ---------- */
@@ -298,8 +295,8 @@ function fxShow(){
   const swapTo = fxPending && fxPending.type === 'swap' ? fxPending.id : null, ending = !!fxPending && !!live;
   const autoId = !live && autoFx ? autoFx.id : null;
   $$('#fxgrid [data-fx]').forEach(b => {
-    const id = b.dataset.fx, on = !!live && live.id === id;
-    b.classList.toggle('on', on); b.classList.toggle('ending', on && ending); b.classList.toggle('armed', id === swapTo);
+    const id = b.dataset.fx, on = id === 'PBST' ? !!fxBurst : !!live && live.id === id;
+    b.classList.toggle('on', on); b.classList.toggle('ending', on && ending && id !== 'PBST'); b.classList.toggle('armed', id === swapTo);
     b.classList.toggle('auto', id === autoId);
     b.setAttribute('aria-pressed', on);
   });
@@ -314,6 +311,7 @@ function fxShow(){
   $('#recallBtn').disabled = !tempSave;
   let txt;
   if (perfMsg) txt = perfMsg;
+  else if (fxBurst) txt = document.documentElement.classList.contains('lvon') ? 'PAD BURST · LET GO TO SNAP BACK' : 'PAD BURST · TURN ON RIDDIM LIVE TO HEAR IT';
   else if (live){
     const n = FXNAME[live.id];
     const app = FXAPP.has(live.id) && document.documentElement.classList.contains('lvon') ? ' · APP SOUND ONLY, NOT ON THE RIDDIM' : '';
@@ -365,6 +363,7 @@ fxPads();
     const b = e.target.closest('[data-fx]'); if (!b) return;
     e.preventDefault();
     const id = b.dataset.fx;
+    if (id === 'PBST'){ try { b.setPointerCapture(e.pointerId); } catch(_){} held.set(e.pointerId, id); burst(true); return; }
     if (!ui.latch){ try { b.setPointerCapture(e.pointerId); } catch(_){} held.set(e.pointerId, id); }
     fxTap(id);
   };
@@ -372,6 +371,7 @@ fxPads();
     const id = held.get(e.pointerId); if (id === undefined) return;
     held.delete(e.pointerId);
     const still = [...held.values()];
+    if (id === 'PBST'){ if (!still.includes(id)) burst(false); return; }
     if (!still.includes(id)) fxLift(id, still.some(v => live && live.id === v));
   };
   grid.addEventListener('pointerdown', down);
@@ -379,6 +379,8 @@ fxPads();
   grid.addEventListener('contextmenu', e => e.preventDefault());
   grid.addEventListener('keydown', e => {
     const b = e.target.closest('[data-fx]'); if (!b || (e.key !== 'Enter' && e.key !== ' ')) return;
-    e.preventDefault(); fxTap(b.dataset.fx);
+    e.preventDefault(); if (b.dataset.fx === 'PBST') burst(true); else fxTap(b.dataset.fx);
   });
+  grid.addEventListener('keyup', e => { if (e.target.closest('[data-fx="PBST"]')) burst(false); });
+  window.addEventListener('blur', () => burst(false));
 })();

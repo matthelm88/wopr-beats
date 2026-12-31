@@ -134,7 +134,7 @@ function renderBar(){
   $('#play').innerHTML = playing ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" fill="currentColor"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>'; $('#play').classList.toggle('on', playing);
   $('#play').setAttribute('aria-label', playing ? 'Stop' : 'Play from the start');
   $('#tempo').textContent = S.tempo;
-  const solos = IDS.filter(id => ui.solo[id]).map(id => NAME[id]);
+  const solos = (ui.solo.drums ? ['DRUMS'] : []).concat(IDS.filter(id => ui.solo[id]).map(id => NAME[id]));
   const hear = ui.poSolo ? `<b>SOLO ${NAME[ui.poSolo]} · MONO</b>` : solos.length ? `<b>SOLO ${solos.join('+')}</b>${ui.mono ? ' · MONO' : ''}` : (ui.mono ? 'HEARING PO MONO' : 'HEARING FULL KIT');
   $('#runStat').innerHTML = `${GENRES[S.genre].name} · ${S.len} STEPS<br>${hear}`;
 }

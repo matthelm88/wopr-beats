@@ -16,6 +16,7 @@ const PATCHES = [
   'cloud.js',            // KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist
   'scenes.js',           // RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list
   'wide.js',             // computer layout: a wide window with a mouse gets everything side by side; phones are untouched
+  'deck.js',             // the hardware look: display, knobs and the LOOK switch on the OUT tab (css/deck.css)
   'help.js',             // HELP behind the ?: search for a task and the buttons to press light up
   // 'example-patch.js',
 ];

@@ -32,14 +32,14 @@
     ['Make a new beat', 'generate roll random start fresh pattern add rhythm', [{at:'machine', sel:'#gen', say:'Tap NEW BEAT. Tap again for another one.'}], 'The arrows at the top bring earlier beats back.'],
     ['Go back to an earlier beat', 'undo history previous restore mistake revert', [{sel:'#hPrev', say:'Tap ◄ at the top to step back, and ► to come forward. When it is dim, there is nothing earlier.', next:true}], ''],
     ['Change a beat a little', 'tweak vary variation', [{at:'machine', sel:act('vary'), say:'Tap TWEAK. It changes a few steps on this pattern and keeps the rest.'}], ''],
-    ['Put a pattern back to its original groove', 'reset undo moves original restore', [{at:'machine', sel:'#actions ' + act('reset'), say:'Tap RESET. When it is dim, this pattern has not been changed by TWEAK or MOVES.', next:true}], ''],
+    ['Put a pattern back to its original groove', 'reset undo moves original restore', [{at:'machine', sel:'#actions ' + act('reset'), need:document.documentElement.dataset.look === 'deck' ? 'moves' : undefined, say:'Tap RESET. When it is dim, this pattern has not been changed by TWEAK or MOVES.', next:true}], ''],
     ['Play or stop', 'start pause listen hear', [{sel:'#play', say:'Tap play. Tap it again to stop.'}], ''],
     ['Change the tempo', 'speed bpm faster slower', [{sel:'.runbar .tempo', say:'Tap − for slower or + for faster.', next:true}], ''],
     ['Change the style', 'genre music type big beat idm industrial punk funk', [{at:'machine', sel:act('cstyle'), say:'Tap STYLE. A new style rolls a new beat.'}, {sel:'#wmenu .wmpanel', say:'Pick a style.', menu:true}], ''],
     ['Change the drum kit', 'sounds sound swap different samples', [{at:'machine', sel:act('ckit'), say:'Tap KIT.'}, {sel:'#wmenu .wmpanel', say:'Pick a kit. The beat stays the same.', menu:true}], ''],
     ['Make the beat longer or shorter', 'length steps bars patterns loop 16 32 64', [{at:'machine', sel:act('csteps'), say:'Tap STEPS. 16 steps is 1 bar.'}, {sel:'#wmenu .wmpanel', say:'Pick a length.', menu:true}], ''],
-    ['Add swing', 'groove shuffle feel timing', [{at:'machine', sel:'#setrow ' + act('cswing'), say:'Tap SWING until it feels right.', next:true}], ''],
-    ['Make beats wilder or calmer', 'defcon chaos complex simple random', [{at:'machine', sel:'#defcon', say:'Pick a DEFCON number. 5 is a classic groove, 1 goes wild.'}, {at:'machine', sel:'#gen', say:'Tap NEW BEAT to use it.'}], ''],
+    ['Add swing', 'groove shuffle feel timing', [{at:'machine', sel:['#setrow ' + act('cswing'), '[data-knob="swing"]'], say:'Tap SWING until it feels right.', next:true}], ''],
+    ['Make beats wilder or calmer', 'defcon chaos complex simple random', [{at:'machine', sel:['#defcon', '[data-knob="def"]'], say:'Pick a DEFCON number. 5 is a classic groove, 1 goes wild.'}, {at:'machine', sel:'#gen', say:'Tap NEW BEAT to use it.'}], ''],
     ['Keep a sound through new beats', 'lock protect hold save drum', [PICK, {at:'machine', sel:'#trackbar ' + act('lock'), need:'pads', say:'Tap LOCK. NEW BEAT now leaves this sound alone. Tap it again to unlock.'}], ''],
     ['Hear one sound alone', 'solo isolate mute others only', [PICK, {at:'machine', sel:'#trackbar ' + act('solo'), need:'pads', say:'Tap SOLO. Tap it again to hear everything.'}], ''],
     ['Move a sound earlier or later', 'shift nudge offset rotate left right', [PICK, {at:'machine', sel:'#trackbar ' + act('shl'), also:'#trackbar ' + act('shr'), need:'pads', say:'Tap ◄ or ► to move all its hits one step.', next:true}], ''],
@@ -65,16 +65,17 @@
     ['Move saved beats to another device', 'export import backup file transfer copy phone computer', [{at:'saved', sel:act('exportSaves'), say:'Tap EXPORT here to make a file, and send that file to the other device.', next:true}, {at:'saved', sel:act('loadSaves'), say:'On the other device, open OUT and tap LOAD FILE.', next:true}], ''],
     ['Back up beats to GitHub', 'cloud sync keep safe', [OUT('#clIn, #outPanel ' + act('clSync'), 'Paste your GitHub key here and tap CONNECT. Once connected, SYNC NOW is here instead.', {next:true})], ''],
     ['Play the beat live on the Riddim', 'ep-40 ep40 midi connect usb sync', [{at:'saved', sel:['#lvBar ' + act('live'), '#outPanel ' + act('live')], say:'Plug the Riddim in by USB, then tap RIDDIM LIVE.', next:true}, {sel:'#play', say:'Press play. The beat plays on the Riddim’s own sounds.'}], ''],
-    ['Play effects on the Riddim', 'ep-40 ep40 midi punch in fx perform stutter roll glitch reverse half double time swing chance fade fill live', [{at:'perform', sel:'#banks [data-v="3"]', say:'Turn RIDDIM LIVE on first. Then tap bank 4, LIVE.'}, {at:'perform', sel:'#fxgrid', say:'Tap a pad to start an effect. Tap it again to end it at the end of the pattern.', next:true}], 'Effects in the other banks that repeat or move steps work on the Riddim too. Dimmed ones do not.'],
+    ['Play effects on the Riddim', 'ep-40 ep40 midi punch in fx perform stutter glitch reverse half time dropout hats repeat burst chance fade fill live', [{at:'perform', sel:'#banks [data-v="3"]', say:'Turn RIDDIM LIVE on first. Then tap bank 4, LIVE.'}, {at:'perform', sel:'#fxgrid', say:'Tap a pad to start an effect. Tap it again to end it at the end of the pattern.', next:true}], 'Effects in the other banks that repeat or move steps work on the Riddim too. Dimmed ones do not.'],
     ['Move the Riddim’s bass up or down while playing', 'ep-40 ep40 octave pitch live jump', [{at:'perform', sel:'#banks [data-v="3"]', say:'Tap bank 4, LIVE.'}, {at:'perform', sel:'#fxgrid [data-fx="BUP"]', also:'#fxgrid [data-fx="BJMP"]', say:'Tap BASS UP, BASS DOWN or BASS JUMP.', next:true}], ''],
     ['Mute sounds while playing', 'live mute drop out silence drums bass group kick unmute riddim', [{at:'perform', sel:['#muteGrid', '#banks .mbank'], say:'MUTES is on PERFORM. Tap a sound to drop it out, and tap it again to bring it back. DRUMS and BASS mute the whole group.', next:true}], ''],
+    ['Solo a sound while playing', 'live solo only one drum bass kick isolate hear alone riddim', [{at:'perform', sel:['#muteGrid', '#banks .mbank'], say:'MUTES is on PERFORM. Tap SOLO beside a sound to hear only that one. Solo more to add them. ALL BACK ends every solo and mute.', next:true}], ''],
     ['Shuffle the Riddim’s pads', 'ep-40 ep40 swap random mix drum pads normal reset live', [{at:'perform', sel:['#padShuffle', '#banks .mbank'], say:'Tap PAD SHUFFLE, under MUTES on PERFORM. Every drum moves to another pad.', next:true}, {at:'perform', sel:['#padNormal', '#banks .mbank'], say:'PADS BACK returns them to normal.', next:true}], ''],
     ['Fix wrong or high-pitched sounds on the Riddim', 'ep-40 ep40 bass pitch octave tune match channel keys drums setup live', [OUT(act('rdSetup'), 'Plug the Riddim in, then tap SETUP + SOUND CHECK.'), {sel:'#rdCheck', say:'Turn KEYS off on the Riddim, then tap MATCH BASS PAD and tap the bass pad.', menu:true, next:true}], ''],
     ['Fill in steps with the Riddim’s pads', 'ep-40 ep40 pads in midi record input tap', [{at:'saved', sel:['#lvBar ' + act('lvPads'), '#outPanel ' + act('lvPads')], say:'Tap PADS IN, then tap the Riddim’s pads in time with the beat.', next:true}], ''],
     ['Record the beat into the Riddim', 'ep-40 ep40 send midi transfer export', [OUT(act('riddim'), 'Tap SEND TO RIDDIM.'), {sel:['#rdCon', '#rdPanel'], say:'Tap CONNECT, then follow the page. It says when to hold RECORD.', menu:true}], ''],
     ['Put the song on the Riddim as scenes', 'ep-40 ep40 project export send transfer', [OUT(act('scenes'), 'Tap RIDDIM SCENES. This one needs a computer.'), {sel:['#scOpen', '#scPanel'], say:'Open a project file saved with the EP Sample Tool, then follow the page.', menu:true, next:true}], ''],
     ['Save a MIDI file', 'export mid download daw', [OUT(act('midi'), 'Tap BEAT MIDI for the drums. BASS MIDI and SONG MIDI are next to it.', {next:true})], ''],
-    ['Program the beat into the PO-35', 'pocket operator po copy steps mono', [{at:'po', sel:'#po', say:'This grid is laid out like the PO’s buttons. Enter the lit steps.', next:true}, {at:'po', sel:'#infoBtn', say:'STEP LIST shows the same thing as text, with a build order.', next:true}], ''],
+    ['Program the beat into the PO-35', 'pocket operator po copy steps mono', [{at:'po', sel:['#po', '#steps'], say:'This grid is laid out like the PO’s buttons. Enter the lit steps.', next:true}, {at:'po', sel:'#infoBtn', say:'STEP LIST shows the same thing as text, with a build order.', next:true}], ''],
   ];
 
   /* ---------- tasks on the Riddim (EP-40) ----------
@@ -238,9 +239,12 @@
     if (!s.at) return null;
     const onBeat = ['machine', 'steps', 'bass', 'po'].includes(ui.tab);
     if (!beat) return ui.tab === s.at ? null : nav(s.at);
+    if (s.at === 'po' && ui.wide && document.documentElement.dataset.look === 'deck' && ui.tab !== 'po'){   // the hardware look opens the PO steps from OUT
+      const b = ui.tab === 'saved' && firstSeen('#outPanel [data-act="ostep"]'); return b ? {el:b, say:`First tap ${label(b)}.`} : nav('saved');
+    }
     if (!onBeat) return nav('beat');
     const home = $('#tab-' + s.at);
-    if (!seen(home)){
+    if (!seen(home) && !(home && !home.hidden && getComputedStyle(home).display === 'contents')){
       const b = ui.wide ? firstSeen(s.at === 'steps' || s.at === 'bass' ? '#wCtr [data-v="all"]' : `.wsw [data-v="${s.at}"]`) : firstSeen(`.bviews [data-v="${s.at}"]`);
       return b && {el:b, say:`First tap ${label(b)}.`};
     }

@@ -73,7 +73,7 @@
   function drum(id, t){
     if (!cfg.drums) return;
     const note = id === 'tom' ? TOM_NOTES[fxTom !== null ? fxTom : hitIdx >= 0 ? tomLevel(S.main.tom, hitIdx) : 1] : TRACKS.find(x => x.id === id).note;
-    const p = RIDDIM.PAD[RIDDIM.swap[note] || note]; if (!p) return;   // swap: PAD SHUFFLE in liveplay.js
+    const p = RIDDIM.PAD[(fxBurst || RIDDIM.swap)[note] || note]; if (!p) return;   // swap: PAD SHUFFLE in liveplay.js
     const v = hitIdx >= 0 ? S.main[id][hitIdx] : 1;           // below 1 is a ghost note
     const vel = Math.max(1, Math.min(127, Math.round((v < 1 ? 45 : 100) * (fxLv || 1))));
     if (playing){

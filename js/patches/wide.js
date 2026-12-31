@@ -22,6 +22,7 @@
   function pages(){
     const s = screenOf(ui.tab);
     if (ui.tab === 'po') ui.wideR = ui.wideL = 'po';   // STEP LIST on OUT opens the PO view
+    if (s === 'beat' && root.dataset.look === 'deck') return ui.tab === 'po' ? ['po'] : ['machine', 'steps', 'bass'];   // deck.js: one unit, effects stay on PERFORM
     if (s === 'beat' && TWO.matches) return [ui.wideL === 'po' || ui.wideL === 'perform' ? ui.wideL : 'machine', 'steps', 'bass'];
     if (s === 'beat') return ['machine', 'steps', 'bass', ui.wideR === 'po' ? 'po' : 'perform'];
     if (s === 'lib' || s === 'perform') return [s, 'steps', 'bass'];
@@ -38,7 +39,7 @@
     root.classList.toggle('wide', !!ui.wide);
     root.classList.toggle('desk', MOUSE.matches);
     const pick = $('#wPick');
-    pick.hidden = !(MOUSE.matches || ui.wide) || ui.movesOpen;
+    pick.hidden = root.dataset.look === 'deck' ? false : !(MOUSE.matches || ui.wide) || ui.movesOpen;
     if (!pick.hidden) pick.innerHTML = TRACKS.map(t => {
       const n = stepsOf(S.main, t.id, ui.page * 16).length, f = [S.locks[t.id] ? 'LOCK' : '', ui.solo[t.id] ? 'SOLO' : ''].filter(Boolean).join(' ');
       return `<button class="btn cyc${ui.sel === t.id ? ' on' : ''}" data-act="tsel" data-v="${t.id}" aria-pressed="${ui.sel === t.id}" aria-label="Edit ${t.name}, ${n} hits">${t.name}<small>${f || (n ? n + ' HIT' + (n > 1 ? 'S' : '') : '–')}</small></button>`;
@@ -48,9 +49,10 @@
     const two = !!ui.wide && TWO.matches, touch = !!ui.wide && TOUCH.matches;
     root.classList.toggle('two', two); root.classList.toggle('touch', touch);
     if (!ui.wide) return;
-    root.dataset.scr = screenOf(ui.tab);
+    root.dataset.scr = ui.tab === 'po' && root.dataset.look === 'deck' ? 'po' : screenOf(ui.tab);
     root.dataset.lib = ui.libView || 'list';
-    root.dataset.ctr = touch ? ui.wideC || 'all' : 'all';
+    const hw = root.dataset.look === 'deck';
+    root.dataset.ctr = touch || (hw && screenOf(ui.tab) === 'beat') ? ui.wideC || 'all' : 'all';
     $$('#wCtr .btn').forEach(b => b.classList.toggle('on', b.dataset.v === root.dataset.ctr));
     $$('#mid > .tab').forEach(s => { s.hidden = !ui.wide.has(s.id.slice(4)); });
     $('#wPages').innerHTML = pageTabs() || '<span class="wone">PATTERN 1 / 1</span>';
