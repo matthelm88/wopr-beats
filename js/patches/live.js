@@ -63,7 +63,7 @@
     const d = RIDDIM.dev(); if (!d) return;
     const now = performance.now();
     [now, now + AHEAD * 1000 + 40].forEach(t => {             // twice: notes already handed over play up to a tenth of a second later
-      Object.values(RIDDIM.PAD).forEach(p => d.send([0x89, p[0], 0], t));
+      new Set([...Object.values(RIDDIM.PAD).map(p => p[0]), ...Object.keys(offs).map(Number)]).forEach(n => d.send([0x89, n, 0], t));   // offs: pads PAD SHUFFLE reached in other groups
       if (held) d.send([0x80 + RIDDIM.BCH, held.n, 0], t);
       d.send([0xB0 + RIDDIM.BCH, 123, 0], t);
     });
@@ -73,7 +73,8 @@
   function drum(id, t){
     if (!cfg.drums) return;
     const note = id === 'tom' ? TOM_NOTES[fxTom !== null ? fxTom : hitIdx >= 0 ? tomLevel(S.main.tom, hitIdx) : 1] : TRACKS.find(x => x.id === id).note;
-    const p = RIDDIM.PAD[(fxBurst || RIDDIM.swap)[note] || note]; if (!p) return;   // swap: PAD SHUFFLE in liveplay.js
+    const own = RIDDIM.PAD[note]; if (!own) return;
+    const p = [(fxBurst || RIDDIM.swap)[note] || own[0]];     // swap: PAD SHUFFLE in liveplay.js
     const v = hitIdx >= 0 ? S.main[id][hitIdx] : 1;           // below 1 is a ghost note
     const vel = Math.max(1, Math.min(127, Math.round((v < 1 ? 45 : 100) * (fxLv || 1))));
     if (playing){
@@ -92,7 +93,7 @@
     held = {n, t, off:put(t + dur, [0x80 + c, n, 0])};
   }
 
-  RIDDIM.swap = {};                                           // app drum note -> the drum note whose pad plays it instead
+  RIDDIM.swap = {};                                           // app drum note -> the Riddim note (any group) that plays it instead
   RIDDIM.cutBass = () => { if (AC && held && !held.off.done){ held.off.t = Math.min(held.off.t, Math.max(AC.currentTime, held.t + .01)); flush(); } };
 
   /* ---------- listening to the sequencer ---------- */
@@ -136,10 +137,8 @@
   /* ---------- PADS IN: notes from the Riddim become steps ---------- */
   const DRUM = {};                                            // Riddim note -> sound here (all three tom pads fill the TOMS row)
   Object.entries(RIDDIM.PAD).forEach(([n, p]) => { DRUM[p[0]] = (TRACKS.find(x => x.note === +n) || {id:'tom'}).id; });
-  const drumOf = n => {                                       // with the pads shuffled, a tap means the sound that plays there now
-    const from = Object.keys(RIDDIM.PAD).find(a => RIDDIM.PAD[RIDDIM.swap[a] || a][0] === n);
-    return from ? DRUM[RIDDIM.PAD[from][0]] : DRUM[n];
-  };
+  const movedTo = n => Object.keys(RIDDIM.swap).find(a => RIDDIM.swap[a] === n);
+  const drumOf = n => { const from = movedTo(n); return DRUM[from ? RIDDIM.PAD[from][0] : n]; };   // with the pads shuffled, a tap means the sound that plays there now
   let input = null, bassIn = null;
   function listen(){
     const i = RIDDIM.input(); if (i === input) return;
@@ -165,7 +164,7 @@
       return;
     }
     if (sent.some(s => s.n === n && at - s.at > -15 && at - s.at < 60)) return;   // our own note coming back
-    const isBass = ch === RIDDIM.BCH || n >= 48, id = isBass ? 'bass' : drumOf(n);
+    const isBass = ch === RIDDIM.BCH || (n >= 48 && !movedTo(n)), id = isBass ? 'bass' : drumOf(n);
     if (!id){ if (take) say('THAT PAD HAS NO SOUND HERE. USE GROUP A, PADS 1 TO 9'); return; }
     if (!take || !playing){ if (!isBass && !playing && ui.sel !== id){ ui.sel = id; render(); } return; }   // stopped: a tap picks the sound to edit
     if (songOn()){ say('PADS IN WORKS ON THE BEAT, NOT THE SONG'); return; }

@@ -219,7 +219,7 @@ function fxStep(g, base, t){
 
 /* PAD BURST: while the pad is down, in TAP MODE too, the Riddim's drums play from shuffled pads. It is no pattern effect,
    so it works on top of whatever is playing and REC does not write it down. */
-let fxBurst = null;                                        // app drum note -> the drum note whose pad plays it (live.js reads it)
+let fxBurst = null;                                        // app drum note -> the Riddim note that plays it (live.js reads it)
 function burst(down){
   if (down && fxBurst) return;
   fxBurst = down && typeof RIDDIM !== 'undefined' && RIDDIM.shuffle ? RIDDIM.shuffle() : null; fxShow();

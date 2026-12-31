@@ -16,6 +16,7 @@ const PATCHES = [
   'cloud.js',            // KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist
   'scenes.js',           // RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list
   'wide.js',             // computer layout: a wide window with a mouse gets everything side by side; phones are untouched
+  'icons.js',            // line icons on the keys instead of words, and the sun / moon key that switches light and black (css/black.css)
   'deck.js',             // the hardware look: display, knobs and the LOOK switch on the OUT tab (css/deck.css)
   'source.js',           // names the rhythm on the display: category, genre, rhythm and version
   'clear.js',            // CLEAR GRID at the top right of every page: an empty beat to fill in by hand

@@ -4,10 +4,12 @@ A drum-pattern generator for phone and computer, for the Pocket Operator PO-35, 
 
 **Open the app:** https://matthelm88.github.io/wopr-beats/
 
-The version number sits next to the title. The current version is V60.
+The version number sits next to the title. The current version is V62.
 
 ## What's new
 
+- **V62:** the bass OCT keys now move the bass on the EP-40 too: live, in SEND TO RIDDIM and in RIDDIM SCENES. Before, the app cancelled the change out on the way to the EP-40. PAD SHUFFLE now reaches pads in groups A, B, C and D; SHUFFLE INTO picks which groups.
+- **V61:** a sun / moon key at the top switches between the light grey hardware and a flat black one, thin line icons replace the words on the keys, the pads have clock-style numbers, and the lettering is bigger.
 - **V60:** the app opens with a random groove from the library, NEW BEAT brings another one until you pick a STYLE, and the display names the rhythm: category, genre, name and version.
 - **V59:** CLEAR GRID at the top right of every page empties the beat, bass and song so you can put in your own steps (◄ brings them back), and the app opens with a different random beat every time.
 - **V58:** the hardware look: a grey unit with square keys, knobs and a black display, on phone, iPad and computer. OUT > LOOK brings back the green screen.
@@ -28,6 +30,7 @@ The version number sits next to the title. The current version is V60.
 | `index.html` | The page layout (buttons, tabs, sections) and the list of scripts | add a new button or section, or bump the version |
 | `css/style.css` | Colors, fonts and layout of the classic green look, and the base for both | change the green look |
 | `css/deck.css` | The hardware look, on top of `style.css`; its fonts are in `css/fonts/` | change the hardware look |
+| `css/black.css` | The black colors, on top of `deck.css` | change the black look |
 | `js/core.js` | Shared helpers, the five tracks, app state, dice, patch hooks | rarely |
 | `js/styles.js` | Genre grooves (tempo, swing, step odds) | add or tune a style |
 | `js/kits.js` | Synthesized drum kits, three per style | add or tune a kit |
@@ -41,7 +44,7 @@ The version number sits next to the title. The current version is V60.
 | `js/render.js` | Draws every screen | change what a screen shows |
 | `js/actions.js` | What each button does | change a button's behaviour |
 | `js/main.js` | Starts the app, loads patches | rarely |
-| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `fills.js` TOMS and CRASH lanes for fills, `stepview.js` GRID view of one pattern's drum and bass steps, `riddim.js` SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI, `live.js` LIVE ON RIDDIM: plays the running beat on an EP-40 over USB MIDI as you edit it, and lets its pads fill in steps, `liveplay.js` MUTES and PAD SHUFFLE on PERFORM, `scenes.js` RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list, `cloud.js` KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist, `wide.js` the computer layout: a computer window at least 1100 px wide, or an iPad held sideways, shows controls, drums, bass and effects side by side, and phones never see it, `deck.js` the hardware look: display, knobs and the LOOK switch, `source.js` the rhythm's name on the display, `clear.js` CLEAR GRID at the top right of every page, `help.js` HELP behind the ?: search for a task and the buttons light up; its task list is at the top of the file, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
+| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `fills.js` TOMS and CRASH lanes for fills, `stepview.js` GRID view of one pattern's drum and bass steps, `riddim.js` SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI, `live.js` LIVE ON RIDDIM: plays the running beat on an EP-40 over USB MIDI as you edit it, and lets its pads fill in steps, `liveplay.js` MUTES and PAD SHUFFLE on PERFORM, `scenes.js` RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list, `cloud.js` KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist, `wide.js` the computer layout: a computer window at least 1100 px wide, or an iPad held sideways, shows controls, drums, bass and effects side by side, and phones never see it, `icons.js` the line icons and the light / black key, `deck.js` the hardware look: display, knobs and the LOOK switch, `source.js` the rhythm's name on the display, `clear.js` CLEAR GRID at the top right of every page, `help.js` HELP behind the ?: search for a task and the buttons light up; its task list is at the top of the file, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
 
 All scripts share one global scope, so a later file can use anything an earlier file defines. The load order is the list of `<script>` tags at the bottom of `index.html`.
 
@@ -57,6 +60,6 @@ A patch can add button actions (`A.name = ...`), run after every redraw (`on('re
 
 Upload only the files that changed (GitHub: **Add file → Upload files**, drag them in, **Commit changes**). Keep the folder structure: files in `js/` go in the `js` folder.
 
-Each script tag ends in `?v=60`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=61`) and upload `index.html` too, so phones load the new files instead of old cached copies.
+Each script tag ends in `?v=62`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=63`) and upload `index.html` too, so phones load the new files instead of old cached copies.
 
 After you commit, GitHub publishes the site by itself. The **Actions** tab shows a green tick when it's done. If the app still shows the old version after that, refresh the page.

@@ -31,7 +31,7 @@
     }
     return ev;
   }
-  const bassShift = () => 12 * (Math.round((cfg.root - baseOf()) / 12) + cfg.oct);   // cfg.root: the note that plays the bass pad at its own pitch. 60 until MATCH BASS PAD learns it
+  const bassShift = () => 12 * (Math.round((cfg.root - baseOf() + 12 * (S.bass.oct || 0)) / 12) + cfg.oct);   // cfg.root: the note that plays the bass pad at its own pitch. 60 until MATCH BASS PAD learns it. OCT▲▼ is left out of the rounding, or it would cancel itself
   const baseOf = () => 28 + ((S.bass.key - 4 + 12) % 12) + 12 * (S.bass.oct || 0);   // same root as bass.js
   function bassNotes(){
     if (!hasBass()) return [];

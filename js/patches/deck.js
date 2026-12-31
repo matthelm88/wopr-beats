@@ -3,7 +3,7 @@
    The buttons are the app's own, moved with CSS, so HELP and every other patch still find them. This file adds:
    - the display's left side (style, kit, tempo, length and a ring of the picked sound's hits) and the drum icons
    - four knobs: STYLE, KIT, DEFCON, SWING. Tap for a menu or the next value, drag up or down to turn
-   - LOOK on the OUT tab: HARDWARE, or CLASSIC for the green terminal
+   - LOOK on the OUT tab: LIGHT or BLACK hardware, or CLASSIC GREEN for the terminal
    All files share one global scope: anything defined in an earlier file can be used here. */
 (() => {
   const root = document.documentElement, KEYL = 'punchdeck.look';
@@ -25,11 +25,12 @@
       set:i => { S.swing = SW[i]; touchHistory(); log(`SWING ${S.swing}%`); render(); }, tap:() => A.cswing()},
   };
   const ang = (i, n) => -135 + (n > 1 ? i / (n - 1) : 0) * 270;
-  const labelOf = (k, i) => k === 'def' ? KN.def.txt(i) : k === 'swing' ? KN.swing.txt(i) : KN[k].name;
   function paint(k, i, live){
     const b = $(`[data-knob="${k}"]`), d = KN[k]; if (!b) return;
     b.style.setProperty('--r', ang(i, d.n()) + 'deg');
-    b.lastElementChild.textContent = live ? d.txt(i) : k === 'swing' ? `SWING ${S.swing}%` : labelOf(k, i);
+    if (live) b.lastElementChild.textContent = d.txt(i);       // while you turn it, the name of what you would get
+    else b.lastElementChild.innerHTML = ICSVG(k) + (k === 'def' ? 5 - i : k === 'swing' ? S.swing + '%' : '');
+    b.title = d.name;
     b.setAttribute('aria-label', `${d.name}: ${d.txt(i)}. Tap to change, or drag up and down`);
   }
   A.knob = (v, b) => { if (!turned) KN[v].tap(b); };
@@ -68,7 +69,7 @@
   const _mark = mark; mark = function(){ _mark.apply(this, arguments); if (hw()) $$('#dkRing path').forEach((p, i) => p.classList.toggle('now', !!cur && cur.idx % 16 === i)); };
 
   on('render', () => {
-    document.querySelectorAll('#lookRow .btn').forEach(b => { const o = (b.dataset.v === 'deck') === hw(); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
+    document.querySelectorAll('#lookRow .btn').forEach(b => { const o = b.dataset.v === (!hw() ? 'classic' : root.dataset.tone === 'black' ? 'black' : 'deck'); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
     if (!hw()) return;
     $('#tab-machine').classList.toggle('dkmoves', !!ui.movesOpen); $('#mid').classList.toggle('dkmoves', !!ui.movesOpen);
     const g = $('#actions [data-act="reset"]'); if (g) g.tabIndex = ui.movesOpen ? 0 : -1;
@@ -78,13 +79,14 @@
     $$('#dkRing path').forEach((p, i) => p.classList.toggle('on', !!S.main[ui.sel][ui.page * 16 + i]));
     Object.keys(KN).forEach(k => { if (!drag || drag.k !== k) paint(k, KN[k].i()); });
     $$('#mini .mlabel').forEach(l => { const f = l.querySelector('i'), t = NAME[l.dataset.v]; l.setAttribute('aria-label', t + (f ? ', ' + f.textContent.replace('L', 'locked ').replace('S', 'solo') : '')); l.innerHTML = icon(l.dataset.v); });
-    $$('#svDrums .svl').forEach((l, i) => { if (IDS[i]) l.insertAdjacentHTML('afterbegin', icon(IDS[i])); });
   });
 
   const _tab = A.tab;
   A.tab = function(v, b){ if (v === 'beat' && hw() && ui.wide) ui.lastBeat = 'machine'; return _tab.call(this, v, b); };   // BEAT leaves the PO steps, which OUT opens here
 
-  A.look = v => {
+  A.look = v => {                                             // 'deck' is the light hardware, 'black' the black one, 'classic' the green terminal
+    if (v !== 'classic') setTone(v === 'black' ? 'black' : 'light');
+    v = v === 'classic' ? v : 'deck';
     if (v === 'deck') root.dataset.look = 'deck'; else delete root.dataset.look;
     try { localStorage.setItem(KEYL, v); } catch(_){}
     render();
@@ -98,9 +100,9 @@
       <button class="dks d" id="dkSteps" data-act="csteps"></button><button class="dks d" id="dkHear" data-act="chear"></button></div>`);
     ['dkStyle', 'dkKit'].forEach(i => $('#' + i).removeAttribute('aria-label'));
     $('#padwrap').insertAdjacentHTML('afterend', `<div id="dkKnobs">${Object.keys(KN).map(k => `<button class="knob ${KN[k].c}" data-act="knob" data-v="${k}" data-knob="${k}"><i></i><span></span></button>`).join('')}</div>`);
-    $('#outPanel').insertAdjacentHTML('beforeend', '<div class="ogrp" id="lookRow"><h3>LOOK</h3><div class="row"><button class="btn" data-act="look" data-v="deck">HARDWARE</button><button class="btn" data-act="look" data-v="classic">CLASSIC GREEN</button></div></div>');
+    $('#outPanel').insertAdjacentHTML('beforeend', '<div class="ogrp" id="lookRow"><h3>LOOK</h3><div class="row"><button class="btn" data-act="look" data-v="deck">LIGHT</button><button class="btn" data-act="look" data-v="black">BLACK</button><button class="btn" data-act="look" data-v="classic">CLASSIC GREEN</button></div></div>');
     $('#outPanel').append($('#outPanel .osaved'));      // SAVED BEATS stays last, right above its list
     const g = $('#tab-guide section');
-    if (g) g.insertAdjacentHTML('beforebegin', '<section><h2>THE HARDWARE LOOK</h2><p>The black display shows the beat; the keys under it change the beat. Pick a sound on the grey keys, then tap the 16 black keys to add or remove its hits. Tap the STYLE or KIT knob for a list, or drag any knob up or down to turn it; it changes when you let go. MOVES swaps the 16 keys for section moves and spices, and shows RESET. On a wide screen, ALL, DRUMS and BASS above the display choose what it shows; BASS also brings up the key, scale and tone. Effects are on the PERFORM tab. To get the green screen back, open OUT and tap CLASSIC GREEN under LOOK.</p></section>');
+    if (g) g.insertAdjacentHTML('beforebegin', '<section><h2>THE HARDWARE LOOK</h2><p>The black display shows the beat; the keys under it change the beat. Pick a sound on the drum keys, then tap the 16 numbered keys to add or remove its hits. Tap the STYLE or KIT knob for a list, or drag any knob up or down to turn it; it changes when you let go. MOVES swaps the 16 keys for section moves and spices, and shows RESET. On a wide screen, ALL, DRUMS and BASS above the display choose what it shows; BASS also brings up the key, scale and tone. Effects are on the PERFORM tab. To get the green screen back, open OUT and tap CLASSIC GREEN under LOOK.</p></section>');
   });
 })();

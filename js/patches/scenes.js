@@ -98,7 +98,7 @@
   }
   function bass(P){                                           // same notes, octave and lengths as riddim.js sends
     const B = S.bass, b = P.b, ev = []; if (!B || !b) return ev;
-    const root = 28 + ((B.key - 4 + 12) % 12) + 12 * (B.oct || 0), oct = 12 * (Math.round((60 - root) / 12) + (store.get('wopr.riddim', {}).oct || 0));
+    const root = 28 + ((B.key - 4 + 12) % 12) + 12 * (B.oct || 0), oct = 12 * (Math.round((60 - root + 12 * (B.oct || 0)) / 12) + (store.get('wopr.riddim', {}).oct || 0));
     for (let i = 0; i < P.len; i++){
       if (!has(b.n[i])) continue;
       const at = i + late(i); let end = Math.min(P.len, at + Math.max(.25, (b.g[i] || 1) * .9));

@@ -19,7 +19,7 @@
            via  a button that leads there when it is hidden (the LIB list)
            none what to say when there is nothing to point at */
   const WITH_RIDDIM = false;     // true also lists the tasks on the Riddim's own buttons (RID below). Off for now: Paolo wants the app's help first
-  const PICK = {at:'machine', sel:['#wPick', '#mini'], say:'Pick the sound: tap its name.', need:'pads'};
+  const PICK = {at:'machine', sel:['#wPick', '#mini'], say:'Pick the sound: tap its key.', need:'pads'};
   const PADS = {at:'machine', sel:'#pads', need:'pads', next:true};
   const SAVED = () => $('#saved .sitem') && $('#saved');
   const act = (a, v) => `[data-act="${a}"]` + (v === undefined ? '' : `[data-v="${v}"]`);
@@ -35,6 +35,7 @@
     ['Go back to an earlier beat', 'undo history previous restore mistake revert', [{sel:'#hPrev', say:'Tap ◄ at the top to step back, and ► to come forward. When it is dim, there is nothing earlier.', next:true}], ''],
     ['Change a beat a little', 'tweak vary variation', [{at:'machine', sel:act('vary'), say:'Tap TWEAK. It changes a few steps on this pattern and keeps the rest.'}], ''],
     ['Put a pattern back to its original groove', 'reset undo moves original restore', [{at:'machine', sel:'#actions ' + act('reset'), need:document.documentElement.dataset.look === 'deck' ? 'moves' : undefined, say:'Tap RESET. When it is dim, this pattern has not been changed by TWEAK or MOVES.', next:true}], ''],
+    ['Switch between light and black', 'dark mode night day theme color colour look sun moon grey white', [{sel:['#tone', '#lookRow'], at:document.documentElement.dataset.look === 'deck' ? undefined : 'saved', say:'Tap the sun for the black look. It turns into a moon; tap that to go back to light.', next:true}], ''],
     ['Play or stop', 'start pause listen hear', [{sel:'#play', say:'Tap play. Tap it again to stop.'}], ''],
     ['Change the tempo', 'speed bpm faster slower', [{sel:'.runbar .tempo', say:'Tap − for slower or + for faster.', next:true}], ''],
     ['Change the style', 'genre music type big beat idm industrial punk funk', [{at:'machine', sel:act('cstyle'), say:'Tap STYLE. A new style rolls a new beat.'}, {sel:'#wmenu .wmpanel', say:'Pick a style.', menu:true}], ''],
@@ -71,7 +72,7 @@
     ['Move the Riddim’s bass up or down while playing', 'ep-40 ep40 octave pitch live jump', [{at:'perform', sel:'#banks [data-v="3"]', say:'Tap bank 4, LIVE.'}, {at:'perform', sel:'#fxgrid [data-fx="BUP"]', also:'#fxgrid [data-fx="BJMP"]', say:'Tap BASS UP, BASS DOWN or BASS JUMP.', next:true}], ''],
     ['Mute sounds while playing', 'live mute drop out silence drums bass group kick unmute riddim', [{at:'perform', sel:['#muteGrid', '#banks .mbank'], say:'MUTES is on PERFORM. Tap a sound to drop it out, and tap it again to bring it back. DRUMS and BASS mute the whole group.', next:true}], ''],
     ['Solo a sound while playing', 'live solo only one drum bass kick isolate hear alone riddim', [{at:'perform', sel:['#muteGrid', '#banks .mbank'], say:'MUTES is on PERFORM. Tap SOLO beside a sound to hear only that one. Solo more to add them. ALL BACK ends every solo and mute.', next:true}], ''],
-    ['Shuffle the Riddim’s pads', 'ep-40 ep40 swap random mix drum pads normal reset live', [{at:'perform', sel:['#padShuffle', '#banks .mbank'], say:'Tap PAD SHUFFLE, under MUTES on PERFORM. Every drum moves to another pad.', next:true}, {at:'perform', sel:['#padNormal', '#banks .mbank'], say:'PADS BACK returns them to normal.', next:true}], ''],
+    ['Shuffle the Riddim’s pads', 'ep-40 ep40 swap random mix drum pads normal reset live', [{at:'perform', sel:['#padShuffle', '#banks .mbank'], say:'Tap PAD SHUFFLE, under MUTES on PERFORM. Every drum moves to a random pad.', next:true}, {at:'perform', sel:['#intoRow', '#banks .mbank'], say:'Pick the groups it uses. Empty pads are silent, so switch off a group with few sounds.', next:true}, {at:'perform', sel:['#padNormal', '#banks .mbank'], say:'PADS BACK returns them to normal.', next:true}], ''],
     ['Fix wrong or high-pitched sounds on the Riddim', 'ep-40 ep40 bass pitch octave tune match channel keys drums setup live', [OUT(act('rdSetup'), 'Plug the Riddim in, then tap SETUP + SOUND CHECK.'), {sel:'#rdCheck', say:'Turn KEYS off on the Riddim, then tap MATCH BASS PAD and tap the bass pad.', menu:true, next:true}], ''],
     ['Fill in steps with the Riddim’s pads', 'ep-40 ep40 pads in midi record input tap', [{at:'saved', sel:['#lvBar ' + act('lvPads'), '#outPanel ' + act('lvPads')], say:'Tap PADS IN, then tap the Riddim’s pads in time with the beat.', next:true}], ''],
     ['Record the beat into the Riddim', 'ep-40 ep40 send midi transfer export', [OUT(act('riddim'), 'Tap SEND TO RIDDIM.'), {sel:['#rdCon', '#rdPanel'], say:'Tap CONNECT, then follow the page. It says when to hold RECORD.', menu:true}], ''],
@@ -287,6 +288,8 @@
       tour.key = key;
       $('#hpTTitle').textContent = tour.t.title + (steps.length > 1 && s ? ` · ${tour.i + 1} OF ${steps.length}` : '');
       $('#hpTSay').textContent = say;
+      const ic = typeof ICSVG === 'function' && document.documentElement.dataset.look === 'deck' && el && el.matches('.icb,.knob') && el.querySelector('.ic');   // the key shows an icon, so the tip does too
+      if (ic){ $('#hpTSay').prepend(ic.cloneNode(true)); }
       $('#hpNext').hidden = !!tour.lead; $('#hpNext').textContent = !s || miss || tour.i === steps.length - 1 ? 'DONE' : 'NEXT';
       if (el){ const r = el.getBoundingClientRect(), m = el.closest('#mid,#rdPanel,#scPanel'), b = m ? m.getBoundingClientRect() : {top:0, bottom:innerHeight};
         if (r.top < b.top || r.bottom > b.bottom) el.scrollIntoView({block:r.height > b.bottom - b.top ? 'start' : 'center'}); }

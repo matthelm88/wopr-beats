@@ -361,3 +361,43 @@ html[data-look]:not(.wide) .brand{overflow:visible}
 html[data-look]:not(.wide) .brand span{display:block;position:absolute;left:84px;top:calc(100% + 12px);font-size:0;line-height:1}
 html[data-look] .brand .ver{font-size:13px;letter-spacing:.06em;position:static}
 html[data-look].wide.two .brand span{display:inline;font-size:0!important}
+
+/* ---------- line icons, clock digits and bigger lettering (v61, js/patches/icons.js) ---------- */
+@font-face{font-family:"Deck Num";src:url(fonts/num.woff2) format("woff2")}
+html{--lw:1.5px}html.wide{--lw:1.7px}@media (min-width:1500px){html.wide{--lw:2.1px}}
+.ic{display:block;flex:none;overflow:visible;width:auto;height:var(--ih,20px);stroke-width:var(--lw);pointer-events:none}
+.ic *{vector-effect:non-scaling-stroke}
+.ic.roll{animation:tumble .45s cubic-bezier(.2,.8,.3,1.2)}
+html[data-look] .icb.icb{display:flex;flex-direction:row;align-items:center!important;justify-content:center!important;gap:8%;padding:0!important;letter-spacing:0}
+html[data-look] .icb[hidden],html:not([data-look]) #tone{display:none!important}
+html[data-look] .icb small{font-size:12px;letter-spacing:.04em;opacity:1}
+html[data-look] .big.icb{color:#140500!important}
+html[data-look] .hright .icb{min-width:36px}
+html[data-look]:not(.wide) .top .icb:not(#clearGrid){min-width:clamp(32px,9.6vw,42px)}
+html[data-look] .pages .pd{font:400 15px/1 "Deck Num";letter-spacing:0}
+html[data-look] .pages sup{line-height:1;margin-left:3px;color:#d23c00}
+html[data-look] .pages .on sup{color:#ff8a55}
+html[data-look] .pages sup .ic{height:12px;--lw:1.2px}
+html[data-look] .rowic{justify-content:flex-start!important;gap:10px!important}
+html[data-look] .rowic .ic{height:min(26px,90%)}
+html[data-look] .rowic small{font-size:11px;margin-left:auto}
+/* a switched-on lock, solo or Riddim live is orange */
+html[data-look] :is(#trackbar [data-act="lock"],#trackbar [data-act="solo"],#bact [data-act="block"],#lvBar [data-act="live"]).on{--k:#ff6a2b;--k2:#ee4a0c;--rim:#8f2a03;--kT:#170700;color:#170700}
+/* step numbers: clock digits in the corner */
+html[data-look] #pads .pad{container-type:size;display:block;padding:0}
+html[data-look] #pads .pad .n{position:absolute;left:13%;top:14%;font:400 min(36cqw,42cqh)/1 "Deck Num";letter-spacing:0;margin-left:-.06em;color:inherit}
+html[data-look] #pads .pad:is(:first-child,:nth-child(n+10)) .n{margin-left:-.5em}      /* a 1 sits at the right of its box */
+/* knobs: the icon and value stay clear of the dial */
+html[data-look] .knob.knob{justify-content:flex-start;gap:var(--kg);--kg:8px;--ks:19px}
+html[data-look] .knob i{flex:none}
+html[data-look] .knob span{display:flex;align-items:center;justify-content:center;gap:6px;height:var(--ks);font-size:16px}
+html[data-look] .knob .ic{height:var(--ks)}
+html[data-look]:not(.wide) #dkKnobs{--kn:35px}
+html[data-look]:not(.wide) #dkKnobs .knob{height:62px}
+html[data-look].wide[data-scr="beat"] #dkKnobs .knob{--ks:22px;--kg:10px;height:var(--K)}
+html[data-look].wide[data-scr="beat"] #dkKnobs{--kn:min(84px,calc(var(--K) - 26px))}
+@media (min-width:1500px){html[data-look].wide[data-scr="beat"] #dkKnobs .knob{--ks:30px;--kg:13px}html[data-look].wide[data-scr="beat"] #dkKnobs{--kn:min(84px,calc(var(--K) - 37px))}html[data-look] .knob span{font-size:19px}}
+@media (min-width:600px){html[data-look]:not(.wide) #dkKnobs{--kn:clamp(38px,6.4cqh,64px)}html[data-look]:not(.wide) #dkKnobs .knob{--ks:26px;--kg:11px;height:auto}html[data-look]:not(.wide) .pages .pd{font-size:18px}}
+@media (max-height:740px){html[data-look]:not(.wide) #dkKnobs{--kn:29px}html[data-look]:not(.wide) #dkKnobs .knob{--ks:16px;--kg:6px;height:51px}html[data-look]:not(.wide) .knob span{font-size:14px}}
+@media (max-height:740px){html[data-look]:not(.wide) .moves .cyc small{display:none}}
+html[data-look]:not(.wide) .brand span{left:66px}
