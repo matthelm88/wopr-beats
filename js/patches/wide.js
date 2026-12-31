@@ -5,7 +5,7 @@
      for a finger; CONTROLS, EFFECTS and PO VIEW share the left one, and LIB goes list, then groove, as on a phone.
    - html.touch: bigger buttons, and ALL · DRUMS · BASS over the steps gives one of them the full height.
    - BEAT: controls and pads on the left, drums over bass in the middle, effects or the PO view on the right.
-   - LIB: the list, the groove and its steps side by side. PERFORM: big effect pads beside the steps.
+   - LIB: the list, the groove and its steps side by side. PERFORM: big effect pads beside the mutes and solos, no steps.
    - SONG, OUT and the guide spread out over the width.
    ui.wide is null on a phone; here it is the set of pages on screen together. stepview.js, grooves.js and perform.js check it.
    Any computer window, wide or narrow (html.desk), also gets a row of big sound buttons (KICK, SNARE...) above LOCK and SOLO (v48).
@@ -25,7 +25,7 @@
     if (s === 'beat' && root.dataset.look === 'deck') return ui.tab === 'po' ? ['po'] : ['machine', 'steps', 'bass'];   // deck.js: one unit, effects stay on PERFORM
     if (s === 'beat' && TWO.matches) return [ui.wideL === 'po' || ui.wideL === 'perform' ? ui.wideL : 'machine', 'steps', 'bass'];
     if (s === 'beat') return ['machine', 'steps', 'bass', ui.wideR === 'po' ? 'po' : 'perform'];
-    if (s === 'lib' || s === 'perform') return [s, 'steps', 'bass'];
+    if (s === 'lib') return [s, 'steps', 'bass'];       // PERFORM has the whole page to itself (v63), laid out in liveplay.js
     return [s];
   }
   A.wctr = v => { ui.wideC = v; render(); };
@@ -77,7 +77,7 @@
     $('#trackbar').insertAdjacentHTML('beforebegin', '<div id="wPick" class="wp" role="group" aria-label="Sound to edit" hidden></div>');
     $('#svDrums').insertAdjacentHTML('beforebegin', '<div id="wTop"><div class="pages" id="wPages"></div><div class="seg" id="wCtr" aria-label="Steps to show"><button class="btn" data-act="wctr" data-v="all">ALL</button><button class="btn" data-act="wctr" data-v="drums">DRUMS</button><button class="btn" data-act="wctr" data-v="bass">BASS</button></div></div>');
     const g = $('#tab-guide section');
-    if (g) g.insertAdjacentHTML('beforebegin', '<section class="wideonly"><h2>ON A WIDE SCREEN</h2><p>A wide window shows more at once. BEAT has the controls and pads on the left, the drums over the bass in the middle, and the effects on the right; EFFECTS and PO VIEW switch the right side. Click a big sound button (KICK, SNARE and so on) or a drum name to pick the sound that the pads, LOCK and SOLO work on. Drag along a row to paint steps. LIB and PERFORM keep the steps in view too. On an iPad held sideways, CONTROLS, EFFECTS and PO VIEW switch the left side, and ALL, DRUMS and BASS above the steps choose what to show, so one of them can fill the height. Turn the iPad upright, or make the window narrow, and you get the phone layout.</p></section>');
+    if (g) g.insertAdjacentHTML('beforebegin', '<section class="wideonly"><h2>ON A WIDE SCREEN</h2><p>A wide window shows more at once. BEAT has the controls and pads on the left, the drums over the bass in the middle, and the effects on the right; EFFECTS and PO VIEW switch the right side. Click a big sound button (KICK, SNARE and so on) or a drum name to pick the sound that the pads, LOCK and SOLO work on. Drag along a row to paint steps. LIB keeps the steps in view too. PERFORM fills the page with the effect pads, mutes and solos. On an iPad held sideways, CONTROLS, EFFECTS and PO VIEW switch the left side, and ALL, DRUMS and BASS above the steps choose what to show, so one of them can fill the height. Turn the iPad upright, or make the window narrow, and you get the phone layout.</p></section>');
     document.body.insertAdjacentHTML('beforeend', `<style>
       .brand{position:relative}
       .ver{font-weight:400;font-size:10px;line-height:1;letter-spacing:0;color:var(--amber)}
@@ -116,10 +116,9 @@
       .wone{font-family:var(--f-display);font-size:19px;letter-spacing:.08em;color:var(--dim);align-self:center}
 
       /* drums over bass: the same 16 columns, so the hits line up */
-      .wide[data-scr="beat"] .mid,.wide[data-scr="lib"] .mid,.wide[data-scr="perform"] .mid{grid-template-rows:minmax(0,43fr) minmax(0,57fr)}
+      .wide[data-scr="beat"] .mid,.wide[data-scr="lib"] .mid{grid-template-rows:minmax(0,43fr) minmax(0,57fr)}
       .wide[data-scr="beat"] .mid{grid-template-columns:clamp(300px,24vw,420px) minmax(0,1fr) clamp(300px,25vw,460px)}
       .wide[data-scr="lib"] .mid{grid-template-columns:clamp(620px,54vw,960px) minmax(0,1fr)}
-      .wide[data-scr="perform"] .mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       .wide #tab-machine,.wide #tab-lib,.wide #tab-perform,.wide #tab-po{grid-row:1/-1;height:100%}
       .wide #tab-machine,.wide #tab-lib,.wide[data-scr="perform"] #tab-perform{grid-column:1}
       .wide #tab-steps,.wide #tab-bass{grid-column:2;height:100%}
@@ -197,7 +196,6 @@
       .wide.two[data-scr="beat"] .mid{grid-template-columns:clamp(290px,29vw,360px) minmax(0,1fr)}
       .wide.two[data-scr="beat"] #tab-perform,.wide.two #tab-po{grid-column:1}
       .wide.two[data-scr="lib"] .mid{grid-template-columns:clamp(320px,34vw,430px) minmax(0,1fr)}
-      .wide.two[data-scr="perform"] .mid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
       .wide.two #tab-lib:not([hidden]){grid-template-columns:minmax(0,1fr)}
       .wide.two[data-lib="list"] #lgroove,.wide.two[data-lib="groove"] #lbrowse{display:none}
       .wide.two .lback{display:inline-flex!important}
@@ -219,7 +217,7 @@
       .wide.touch #tab-bass{padding-top:10px}
       .wide.touch[data-ctr="drums"] .mid>#tab-bass{display:none}
       .wide.touch[data-ctr="drums"] #tab-steps{grid-row:1/-1}
-      .wide.touch[data-ctr="bass"]:is([data-scr="beat"],[data-scr="lib"],[data-scr="perform"]) .mid{grid-template-rows:auto minmax(0,1fr)}
+      .wide.touch[data-ctr="bass"]:is([data-scr="beat"],[data-scr="lib"]) .mid{grid-template-rows:auto minmax(0,1fr)}
       .wide.touch[data-ctr="bass"] #tab-steps{height:auto}
       .wide.touch[data-ctr="bass"] #svDrums{display:none}
       .wide.touch[data-ctr="bass"] #tab-bass{border:0;padding:0}

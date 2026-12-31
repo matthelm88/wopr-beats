@@ -1,50 +1,56 @@
-/* Punch Deck · the flat black colors (v61), on top of deck.css.
+/* Punch Deck · the black colors (v61, separate greys since v64), on top of deck.css.
+   Five steps, so every part has its own shape: screen #060607, function keys #2f2f32, body #424246, top and bottom plate #606066, sound keys #7a7a80.
+   Keys and dials are shaded and drop a soft shadow, as in the light look, but nothing is glossy.
    Only colors: every size and position stays in deck.css. The moon key in the header sets html[data-tone="black"]. */
-html[data-look][data-tone="black"]{--ch:#141415;--plate:#1d1d1f;--well:#2b2b2d;--line:#48484c;--ink:#f2f1ee;--ink2:#b4b4b8;--accT:#ff8a55;
-  --key:#2b2b2d;--key2:#2b2b2d;--keyT:#f2f1ee;--sel:#efede8;--selT:#121214;--act:#2b2b2d;--actT:#f2f1ee;
-  --pad:#efede8;--padT:#121214;--padN:#5a5a5e;--scr:#050505;--off:#1c1c1e;--off2:#222224;--drop:#0a0a0b;color-scheme:dark}
+html[data-look][data-tone="black"]{--ch:#424246;--plate:#606066;--well:#5b5b60;--line:#8a8a90;--ink:#f7f6f3;--ink2:#dcdce0;--accT:#ffc2a5;
+  --key:#333336;--key2:#1f1f21;--keyT:#f2f1ee;--sel:#efede8;--selT:#121214;--act:#29292b;--actT:#f2f1ee;
+  --pad:#efede8;--padT:#121214;--padN:#5a5a5e;--scr:#060607;--off:#222225;--off2:#29292d;--soft:0 0 0 1px rgba(0,0,0,.55),0 5px 7px 1px rgba(0,0,0,.55),0 10px 14px rgba(0,0,0,.28);--softs:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(0,0,0,.6),0 3px 5px 1px rgba(0,0,0,.45);color-scheme:dark}
 html[data-look][data-tone="black"] .brand{color:#fbfaf7}
-html[data-look][data-tone="black"] .top{box-shadow:inset 0 -1px 0 #000}
-html[data-look][data-tone="black"] #dkGrille{background:radial-gradient(circle at 4px 4px,#0a0a0b 0 2.4px,transparent 2.9px) 2px 2px/8px 8px,#1d1d1f}
+html[data-look][data-tone="black"] .top{box-shadow:inset 0 1px 0 #828288,inset 0 -1px 0 #2a2a2d,0 4px 8px rgba(0,0,0,.45);position:relative;z-index:2}
+html[data-look][data-tone="black"] #dkGrille{background:radial-gradient(circle at 4px 4px,#060607 0 2.4px,transparent 2.9px) 2px 2px/8px 8px,#424246}
 
-/* keys: one flat color each, with a thin edge */
-html[data-look][data-tone="black"] :is(.btn,.tbtn,.pad,.fx,.mute,.big,.pob){background:var(--k);box-shadow:0 2px 0 var(--drop);--gap:#0a0a0b}
-html[data-look][data-tone="black"] :is(.btn,.tbtn):disabled{color:#85858a;box-shadow:0 2px 0 var(--drop)}
+/* keys */
+html[data-look][data-tone="black"] :is(.btn,.tbtn,.pad,.fx,.mute,.big,.pob){background:linear-gradient(var(--k),var(--k2,var(--k)));box-shadow:var(--softs)}
+html[data-look][data-tone="black"] :is(.btn,.tbtn):disabled{color:#96969b;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 html[data-look][data-tone="black"] :is(.pad,.fx,.mute,.pob,.big,#wPick .btn,#trackbar .btn,#actions .btn,.runbar .btn,#bact .btn,.dkk){
-  --rim:#1e1e20;background:linear-gradient(var(--k),var(--k)) padding-box,var(--rim) border-box;box-shadow:0 3px 0 var(--drop)}
+  --rim:#0e0e0f;background:linear-gradient(165deg,var(--k),var(--k2)) padding-box,var(--rim) border-box;box-shadow:var(--soft)}
 html[data-look][data-tone="black"] :is(#actions,#bact) .btn:not(.on),html[data-look][data-tone="black"] #trackbar .btn:not(.on),html[data-look][data-tone="black"] .runbar .btn:not(.on),
-html[data-look][data-tone="black"].wide[data-scr] #lvBar .btn:not(.on){--k:#2b2b2d;--k2:#2b2b2d;--kT:#f2f1ee;--rim:#1e1e20}
-html[data-look][data-tone="black"] :is(#wPick .btn,.runbar .play:not(.on)){--k:#454548;--k2:#454548;--kT:#fff;--rim:#323235}
-html[data-look][data-tone="black"] :is(#actions,#bact,#trackbar,#wPick,#lvBar) .btn.on{--k:#efede8;--k2:#efede8;--kT:#121214;--rim:#b5b3ae}
-html[data-look][data-tone="black"] :is(#pads .pad,#fxgrid .fx,#po .pob,#mutePanel .mute){--k:#efede8;--k2:#efede8;--kT:#121214;--rim:#b5b3ae}
-html[data-look][data-tone="black"] #mutePanel .mute.off{--k:#1c1c1e;--k2:#1c1c1e;--kT:#ff8a55;--rim:#101011}
-html[data-look][data-tone="black"] :is(.pad.on,.fx.on,.pob.on,.big,.play.on,#latchBtn.on,.btn.rec.on,.btn.lvrec,#padShuffle.on,.moves .song){--k:#f4500f!important;--k2:#f4500f!important;--rim:#b83a08!important;--kT:#140500!important}
-html[data-look][data-tone="black"] :is(#trackbar [data-act="lock"],#trackbar [data-act="solo"],#bact [data-act="block"],#lvBar [data-act="live"]).on{--k:#f4500f;--k2:#f4500f;--rim:#b83a08;--kT:#140500;color:#140500}
-html[data-look][data-tone="black"] .solo{--rim:#323235;background:linear-gradient(#454548,#454548) padding-box,var(--rim) border-box;color:#fff;box-shadow:0 3px 0 var(--drop)}
-html[data-look][data-tone="black"] .solo.on{--rim:#b83a08;background:linear-gradient(#f4500f,#f4500f) padding-box,var(--rim) border-box;color:#140500}
+html[data-look][data-tone="black"].wide[data-scr] #lvBar .btn:not(.on){--k:#38383b;--k2:#232325;--kT:#f7f6f3;--rim:#0e0e0f}
+html[data-look][data-tone="black"] .runbar .tempo .btn:not(.on),html[data-look][data-tone="black"].wide[data-scr] #lvBar .btn:not(.on):not(#x){--k:#66666c;--k2:#525257;--rim:#2b2b2e}
+html[data-look][data-tone="black"] :is(#wPick .btn,.runbar .play:not(.on)){--k:#86868c;--k2:#6b6b71;--kT:#fff;--rim:#47474b}
+html[data-look][data-tone="black"] :is(#actions,#bact,#trackbar,#wPick,#lvBar) .btn.on{--k:#f7f5f1;--k2:#dedcd7;--kT:#121214;--rim:#96948f}
+html[data-look][data-tone="black"] :is(#pads .pad,#fxgrid .fx,#po .pob,#mutePanel .mute){--k:#f7f5f1;--k2:#dedcd7;--kT:#121214;--rim:#96948f}
+html[data-look][data-tone="black"] #mutePanel .mute.off{--k:#29292b;--k2:#29292b;--kT:#ff9a6b;--rim:#0e0e0f}
+html[data-look][data-tone="black"] :is(.pad.on,.fx.on,.pob.on,.big,.play.on,#latchBtn.on,.btn.rec.on,.btn.lvrec,#padShuffle.on,.moves .song){--k:#ff6a2b!important;--k2:#ee4a0c!important;--rim:#8f2a03!important;--kT:#140500!important}
+html[data-look][data-tone="black"] :is(#trackbar [data-act="lock"],#trackbar [data-act="solo"],#bact [data-act="block"],#lvBar [data-act="live"]).on{--k:#ff6a2b;--k2:#ee4a0c;--rim:#8f2a03;--kT:#140500;color:#140500}
+html[data-look][data-tone="black"] .solo{--rim:#47474b;background:linear-gradient(165deg,#86868c,#6b6b71) padding-box,var(--rim) border-box;color:#fff;box-shadow:var(--soft)}
+html[data-look][data-tone="black"] .solo.on{--rim:#8f2a03;background:linear-gradient(165deg,#ff6a2b,#ee4a0c) padding-box,var(--rim) border-box;color:#140500}
 /* playing, waiting and recorded keys */
-html[data-look][data-tone="black"] :is(.pad,.pob).ph:is(#pads *,#po *){box-shadow:0 0 0 2px #141415,0 0 0 5px #fff}
-html[data-look][data-tone="black"] .fx.auto:is(#fxgrid *){box-shadow:0 0 0 2px #141415,0 0 0 4px #f4500f}
-html[data-look][data-tone="black"] .fx.armed:is(#fxgrid *){box-shadow:0 0 0 2px #141415,0 0 0 5px #f4500f}
-html[data-look][data-tone="black"] .pages .btn.ph:not(.on),html[data-look][data-tone="black"] .banks .btn.lit:not(.on){color:var(--keyT);box-shadow:inset 0 -3px 0 var(--hot),0 2px 0 var(--drop)}
+html[data-look][data-tone="black"] :is(.pad,.pob).ph:is(#pads *,#po *){box-shadow:0 0 0 2px #1c1c1e,0 0 0 5px #fff}
+html[data-look][data-tone="black"] .fx.auto:is(#fxgrid *){box-shadow:0 0 0 2px #1c1c1e,0 0 0 4px #f4500f}
+html[data-look][data-tone="black"] .fx.armed:is(#fxgrid *){box-shadow:0 0 0 2px #1c1c1e,0 0 0 5px #f4500f}
+html[data-look][data-tone="black"] .pages .btn.ph:not(.on),html[data-look][data-tone="black"] .banks .btn.lit:not(.on){color:var(--keyT);box-shadow:inset 0 -3px 0 var(--hot),0 0 0 1px rgba(0,0,0,.6),0 3px 5px 1px rgba(0,0,0,.45)}
 html[data-look][data-tone="black"] .pages sup{color:#ff8a55}html[data-look][data-tone="black"] .pages .on sup{color:#b83a08}
-html[data-look][data-tone="black"] :is(.pad,#wPick .btn)::before{background:#3a1710;box-shadow:none}
-html[data-look][data-tone="black"] :is(.pad,#wPick .btn).on::before{background:#ff4a22;box-shadow:none}
+html[data-look][data-tone="black"] :is(.pad,#wPick .btn)::before{background:#3a140c;box-shadow:inset 0 1px 1px rgba(0,0,0,.7)}
+html[data-look][data-tone="black"] :is(.pad,#wPick .btn).on::before{background:#ff4a22;box-shadow:0 0 5px 1px #ff3a1a}
 
 /* display */
-html[data-look][data-tone="black"].wide[data-scr="beat"] .mid::before{background:#050505;box-shadow:none}
-html[data-look][data-tone="black"]:not(.wide) :is(#dkStat,#mini,#tab-machine>.console){background:#050505;box-shadow:none}
-html[data-look][data-tone="black"] :is(.mini,#svDrums,#svBass,.bgrid,#sgrid){box-shadow:none}
-html[data-look][data-tone="black"] .tempo b{background:#050505}
+html[data-look][data-tone="black"].wide[data-scr="beat"] .mid::before{background:#060607;box-shadow:inset 0 3px 6px #000,0 1px 0 rgba(255,255,255,.28)}
+html[data-look][data-tone="black"]:not(.wide) :is(#dkStat,#mini,#tab-machine>.console){background:#060607;box-shadow:none}
+/* the bottom plate, like the top one. On BEAT on a wide screen these keys sit on the body instead */
+html[data-look][data-tone="black"]:not(.wide) .nav{background:var(--plate);margin-inline:-12px;padding-inline:12px;padding-top:9px;box-shadow:0 -4px 8px rgba(0,0,0,.4),inset 0 1px 0 #828288}
+html[data-look][data-tone="black"].wide:not([data-scr="beat"]) .nav{background:var(--plate);border-top-color:#2a2a2d;box-shadow:0 -4px 8px rgba(0,0,0,.4),inset 0 1px 0 #828288}
+html[data-look][data-tone="black"] :is(.mini,#svDrums,#svBass,.bgrid,#sgrid):not(.wide[data-scr="beat"] *):not(#mini){box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.28)}
+html[data-look][data-tone="black"] .tempo b{background:#060607}
 
 /* knobs */
 html[data-look][data-tone="black"] .knob{color:#f2f1ee}
-html[data-look][data-tone="black"] .knob i{box-shadow:0 3px 0 var(--drop)}
-html[data-look][data-tone="black"] .knob i::before{background:var(--m);box-shadow:none}
-html[data-look][data-tone="black"] .knob.w{--ring:#a9a7a2;--m:#efede8}
-html[data-look][data-tone="black"] .knob.g{--ring:#323235;--m:#56565a;--n:#fff}
-html[data-look][data-tone="black"] .knob.o{--ring:#b83a08;--m:#f4500f}
-html[data-look][data-tone="black"] .knob.b{--ring:#2b2b2d;--m:#0c0c0d}
+html[data-look][data-tone="black"] .knob i{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 6px 8px rgba(0,0,0,.6),0 11px 14px rgba(0,0,0,.25)}
+html[data-look][data-tone="black"] .knob i::before{box-shadow:0 2px 4px rgba(0,0,0,.45)}
+html[data-look][data-tone="black"] .knob.w{--ring:#c4c2bd;--h:#fff;--m:#e2e0db}
+html[data-look][data-tone="black"] .knob.g{--ring:#6f6f75;--h:#b4b4b9;--m:#8b8b91;--n:#fff}
+html[data-look][data-tone="black"] .knob.o{--ring:#d84309;--h:#ff8a55;--m:#f4500f}
+html[data-look][data-tone="black"] .knob.b{--ring:#141415;--h:#5a5a5d;--m:#29292b}
 
 /* menus */
-html[data-look][data-tone="black"] :is(.wmpanel,.ldpanel){box-shadow:0 0 0 1px #48484c,0 10px 30px #000}
+html[data-look][data-tone="black"] :is(.wmpanel,.ldpanel){box-shadow:0 0 0 1px #8b8b90,0 10px 30px #000}

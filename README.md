@@ -4,10 +4,12 @@ A drum-pattern generator for phone and computer, for the Pocket Operator PO-35, 
 
 **Open the app:** https://matthelm88.github.io/wopr-beats/
 
-The version number sits next to the title. The current version is V62.
+The version number sits next to the title. The current version is V64.
 
 ## What's new
 
+- **V64:** the black look has separate greys for the top and bottom plates, the body, the screen and the keys, so every part stands out. Its keys and dials have soft shadows and shading again, as in the light look.
+- **V63:** PERFORM has the whole page on a wide screen: big square effect pads on the left, mutes and solos with their own icons on the right. Effects, mutes, solos and PAD SHUFFLE follow one rule: they start at once and switch back at the end of the pattern. ALL OFF ends all of them together and replaces ALL BACK and PADS BACK. NEW MIX deals other shuffled pads.
 - **V62:** the bass OCT keys now move the bass on the EP-40 too: live, in SEND TO RIDDIM and in RIDDIM SCENES. Before, the app cancelled the change out on the way to the EP-40. PAD SHUFFLE now reaches pads in groups A, B, C and D; SHUFFLE INTO picks which groups.
 - **V61:** a sun / moon key at the top switches between the light grey hardware and a flat black one, thin line icons replace the words on the keys, the pads have clock-style numbers, and the lettering is bigger.
 - **V60:** the app opens with a random groove from the library, NEW BEAT brings another one until you pick a STYLE, and the display names the rhythm: category, genre, name and version.
@@ -60,6 +62,6 @@ A patch can add button actions (`A.name = ...`), run after every redraw (`on('re
 
 Upload only the files that changed (GitHub: **Add file → Upload files**, drag them in, **Commit changes**). Keep the folder structure: files in `js/` go in the `js` folder.
 
-Each script tag ends in `?v=62`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=63`) and upload `index.html` too, so phones load the new files instead of old cached copies.
+Each script tag ends in `?v=64`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=65`) and upload `index.html` too, so phones load the new files instead of old cached copies.
 
 After you commit, GitHub publishes the site by itself. The **Actions** tab shows a green tick when it's done. If the app still shows the old version after that, refresh the page.

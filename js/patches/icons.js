@@ -160,7 +160,7 @@ function setTone(t){                                          // 'light' or 'bla
     const b = $('#tone'); if (b) b.setAttribute('aria-label', black() ? 'Black is on. Switch to light' : 'Light is on. Switch to black');
     if (hw()){ dress(); size(); } else undress();
     if (b) b.title = b.getAttribute('aria-label');
-    const m = $('meta[name="theme-color"]'); if (m) m.content = !hw() ? '#020b05' : black() ? '#1d1d1f' : '#e5e3df';
+    const m = $('meta[name="theme-color"]'); if (m) m.content = !hw() ? '#020b05' : black() ? '#606066' : '#e5e3df';
   });
 
   on('ready', () => {
