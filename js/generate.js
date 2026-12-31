@@ -81,6 +81,7 @@ function keepBar(k){
 }
 function setLen(n, exact){
   if (n === S.len) return;
+  if (S.bass && S.bass.hand) exact = true;   // started from CLEAR GRID: repeat the steps as they are
   const c = chaos(), M = blank(0);
   for (let pg = 0; pg < n / 16; pg++){
     if (pg < S.len / 16){ IDS.forEach(id => M[id].push(...S.main[id].slice(pg * 16, pg * 16 + 16))); continue; }

@@ -583,14 +583,18 @@
     return out;
   }
   const clampT = t => Math.max(60, Math.min(200, t));
-  function loadOriginal(g){
-    S.defcon = 5;   // originals load at DEFCON 5, as written
+  const homeOf = g => [...new Set([g.f, g.r === 'USA' ? 'USA' : ''])].filter(x => x && x !== g.n && x !== g.cat).join(' · ');   // genre and place, without repeating the name or category
+  const srcOf = (g, o) => Object.assign({id:g.id, n:g.n, cat:g.cat, det:homeOf(g)}, o);
+  function loadOriginal(g, def = 5){
+    S.defcon = def;   // originals load at DEFCON 5, as written; NEW BEAT may ask for a varied one
     useKit(g);
     S.tempo = clampT(g.t); S.swing = g.tri ? TRI : (g.w || 0);
     ui.libFill = famOf(g); ui.libLast = g.id; ui.libHome = typeof g.kit === 'object' ? g.kit.g : null;
     const P = phrase(g);
     S.len = P.pages.length * 16;   // the groove sets its own length (v43)
-    install(P.pages, false, P.fill);
+    if (def < 5) P.pages.forEach((pg, p) => { mutate(pg, Math.round(1 + chaos() * 5), 0, 16); if (g.tri) P.pages[p] = triify(pg); });
+    S.src = srcOf(g, {k:'lib', lib:true, ver:def < 5 ? `VARIED · DEFCON ${def}` : 'ORIGINAL'});
+    install(P.pages, false, P.fill); stampSrc(); touchHistory();
     ui.libNow = `${g.n} · ORIGINAL`; ui.libPlay = {id:g.id, mode:'orig'};
     log(`${g.n} · ${S.tempo} BPM · ${S.len / 16} BARS${g.tri ? ' · TRIPLET FEEL' : ''}`);
   }
@@ -612,7 +616,8 @@
     let fill = null;
     if (!g.ph && g.bars.length < 3){ const plain = clone(pages[n - 1]); pages[n - 1] = makeFill(clone(plain)); fill = {p:n - 1, plain}; }
     S.len = n * 16;
-    install(pages, false, fill);
+    S.src = srcOf(g, {k:'cross', n:`${g.n} × ${h.n}`, ver:`CROSSBREED · DEFCON ${S.defcon}`});
+    install(pages, false, fill); stampSrc(); touchHistory();
     ui.libNow = `${g.n} × ${h.n}`; ui.libPlay = {id:g.id, mode:'cross', host:h.id, def:S.defcon};
     log(`${g.n} × ${h.n} · DEFCON ${S.defcon}${tri ? ' · TRIPLET FEEL' : ''}`);
   }
@@ -769,7 +774,7 @@
 
   let installing = false;
   const _generate = generate;
-  generate = function(){ if (!installing){ ui.libFill = null; ui.libPlay = null; ui.libNow = null; } return _generate.apply(this, arguments); };   // NEW BEAT goes back to the general fill
+  generate = function(){ if (!installing){ ui.libFill = null; ui.libPlay = null; ui.libNow = null; S.src = {k:'style', ver:`DEFCON ${S.defcon}`}; } const r = _generate.apply(this, arguments); if (!installing){ stampSrc(); touchHistory(); render(); } return r; };   // NEW BEAT goes back to the general fill
 
   /* ---------- triplet feel in the sequencer (same as tick() in sequencer.js, with triplet timing) ---------- */
   const _tick = tick;
@@ -936,6 +941,12 @@
   }
   let lRolled = null, lScroll = true;
   const go = () => { if (!playing) start(); else render(); };
+  /* a random groove from the whole library: when the app opens, and on NEW BEAT until you pick a STYLE */
+  A.librand = () => {
+    const L = LIB.filter(g => !S.src || g.id !== S.src.id), g = L[Math.floor(rnd() * L.length)];
+    ui.libSel = g.id; loadOriginal(g, S.defcon); render();
+  };
+  A.gen = () => { if (S.src && S.src.lib) A.librand(); else generate(); };
   Object.assign(A, {
     lmode(v){ ui.libMode = v; closeDrop(); const L = list(); if (!L.some(g => g.id === ui.libSel)) ui.libSel = L[0].id; lScroll = true; $('#llist').scrollTop = 0; render(); },
     lfilt(v){

@@ -4,4 +4,7 @@
    Load order is set in index.html. */
 generate();
 log('GREETINGS PROFESSOR FALKEN.');
-loadPatches(() => { emit('ready'); render(); });
+loadPatches(() => { emit('ready');
+  if (A.librand){ A.librand(); H = []; hi = -1; pushHistory(); }   // open on a random groove from the library, as the first entry in the history
+  render();
+});

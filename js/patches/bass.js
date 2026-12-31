@@ -145,7 +145,11 @@
     const L = S.len;
     ['n','g','a','s'].forEach(k => { if (B[k].length > L) B[k].length = L; });
     ['ed','sig'].forEach(k => { if (B[k].length > L / 16) B[k].length = L / 16; });
-    for (let p = Math.floor(B.n.length / 16); p < L / 16; p++) genPageInto(p);
+    for (let p = Math.floor(B.n.length / 16); p < L / 16; p++){
+      if (!B.hand){ genPageInto(p); continue; }
+      ['n','g','a','s'].forEach(k => { for (let i = 0; i < 16; i++) B[k][p * 16 + i] = B[k][i]; });   // started from CLEAR GRID: repeat your own notes
+      B.ed[p] = 1; B.sig[p] = sig(p);
+    }
   }
   function refreshBass(){     // re-fit pages whose kick or role changed, unless you edited that page's bass
     const B = S.bass; if (!B) return;

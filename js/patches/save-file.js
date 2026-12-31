@@ -24,7 +24,7 @@
   /* SAVE now keeps up to 300 saves (was 100) so loaded files are not trimmed */
   A.save = () => {
     const list = store.get(KEY, []), d = new Date();
-    list.unshift({id:String(d.getTime()), name:`${GENRES[S.genre].name} · D${S.defcon} · ${S.len}`,
+    list.unshift({id:String(d.getTime()), name:`${srcName()} · D${S.defcon} · ${S.len}`,
       date:d.toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) + ` · ${S.tempo} BPM`, data:snap()});
     log(store.set(KEY, list.slice(0, MAX)) ? 'SAVED TO THIS DEVICE' : 'SAVE FAILED: THIS BROWSER IS BLOCKING STORAGE');
     render();

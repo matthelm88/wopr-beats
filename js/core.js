@@ -37,6 +37,7 @@ const ui = {tab:'machine', stack:[], page:0, sel:'kick', solo:{}, mono:false, ch
 
 const rnd = Math.random;
 const chaos = () => (5 - S.defcon) / 4;
+const styleName = () => S.src && S.src.cat && S.src.k !== 'cross' ? S.src.cat : GENRES[S.genre].name;   // a library groove goes by its category
 const blank = n => Object.fromEntries(IDS.map(id => [id, Array(n).fill(0)]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const fit = (a, n) => Array.from({length:n}, (_, i) => a[i % a.length] || 0);

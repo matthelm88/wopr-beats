@@ -17,6 +17,8 @@ const PATCHES = [
   'scenes.js',           // RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list
   'wide.js',             // computer layout: a wide window with a mouse gets everything side by side; phones are untouched
   'deck.js',             // the hardware look: display, knobs and the LOOK switch on the OUT tab (css/deck.css)
+  'source.js',           // names the rhythm on the display: category, genre, rhythm and version
+  'clear.js',            // CLEAR GRID at the top right of every page: an empty beat to fill in by hand
   'help.js',             // HELP behind the ?: search for a task and the buttons to press light up
   // 'example-patch.js',
 ];

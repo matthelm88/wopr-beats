@@ -18,7 +18,7 @@ function pageTabs(){
 function renderMachine(){
   const sw = S.swing;
   $('#setrow').innerHTML =
-      `<button class="btn cyc w-style" data-act="cstyle" aria-label="Style ${GENRES[S.genre].name}, tap for next style"><small>STYLE</small>${GENRES[S.genre].name}</button>`
+      `<button class="btn cyc w-style" data-act="cstyle" aria-label="Style ${styleName()}, tap for next style"><small>STYLE</small>${styleName()}</button>`
     + `<button class="btn cyc w-kit" data-act="ckit" aria-label="Kit ${kit().name}, tap for the next ${GENRES[S.genre].name} kit"><small>KIT ${(S.kit % KITS[S.genre].length) + 1}/${KITS[S.genre].length}</small>${kit().name}</button>`
     + `<button class="btn cyc" data-act="csteps" aria-label="${S.len} steps, tap to change"><small>STEPS</small>${S.len}</button>`
     + `<button class="btn cyc" data-act="cswing" aria-label="Swing ${sw} percent, tap to change"><small>SWING</small>${sw}%</button>`
@@ -136,7 +136,7 @@ function renderBar(){
   $('#tempo').textContent = S.tempo;
   const solos = (ui.solo.drums ? ['DRUMS'] : []).concat(IDS.filter(id => ui.solo[id]).map(id => NAME[id]));
   const hear = ui.poSolo ? `<b>SOLO ${NAME[ui.poSolo]} · MONO</b>` : solos.length ? `<b>SOLO ${solos.join('+')}</b>${ui.mono ? ' · MONO' : ''}` : (ui.mono ? 'HEARING PO MONO' : 'HEARING FULL KIT');
-  $('#runStat').innerHTML = `${GENRES[S.genre].name} · ${S.len} STEPS<br>${hear}`;
+  $('#runStat').innerHTML = `${styleName()} · ${S.len} STEPS<br>${hear}`;
 }
 function renderTabs(){
   ['machine','po','perform','saved','guide'].forEach(t => $('#tab-' + t).hidden = ui.tab !== t);

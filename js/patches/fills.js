@@ -73,9 +73,9 @@
       render();
     }
   };
-  ['lload', 'lcross'].forEach(a => {
+  ['lload', 'lcross', 'librand'].forEach(a => {
     const o = A[a]; if (!o) return;
-    A[a] = function(){ const r = o.apply(this, arguments); landAll(); touchHistory(); render(); return r; };
+    A[a] = function(){ const r = o.apply(this, arguments); landAll(); stampSrc(); touchHistory(); render(); return r; };
   });
   const _reset = A.reset;
   A.reset = function(){

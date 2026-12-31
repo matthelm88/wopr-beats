@@ -72,7 +72,7 @@
     if (!hw()) return;
     $('#tab-machine').classList.toggle('dkmoves', !!ui.movesOpen); $('#mid').classList.toggle('dkmoves', !!ui.movesOpen);
     const g = $('#actions [data-act="reset"]'); if (g) g.tabIndex = ui.movesOpen ? 0 : -1;
-    $('#dkStyle').textContent = GENRES[S.genre].name; $('#dkKit').textContent = kit().name;
+    $('#dkStyle').textContent = styleName(); $('#dkKit').textContent = kit().name;
     $('#dkSteps').textContent = `${S.len} STEPS`; $('#dkHear').textContent = ui.mono ? 'MONO' : 'FULL KIT';
     bpm();
     $$('#dkRing path').forEach((p, i) => p.classList.toggle('on', !!S.main[ui.sel][ui.page * 16 + i]));

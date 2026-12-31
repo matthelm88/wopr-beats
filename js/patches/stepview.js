@@ -20,7 +20,7 @@
     if (sec.hidden) return;
     const n = S.len / 16, p = Math.min(ui.page, n - 1), off = p * 16;
     const k = kit(), role = S.roles && S.roles[p] ? ' · ' + String(S.roles[p]).toUpperCase() : '';
-    $('#svHead').textContent = `> STEP VIEW · PATTERN ${p + 1} OF ${n}${role} · ${GENRES[S.genre].name} · ${k.name} · ${S.tempo} BPM${S.swing === 67 ? ' · TRIPLET FEEL' : S.swing ? ' · SWING ' + S.swing + '%' : ''}`;
+    $('#svHead').textContent = `> STEP VIEW · PATTERN ${p + 1} OF ${n}${role} · ${typeof srcName === 'function' ? srcName() : styleName()} · ${k.name} · ${S.tempo} BPM${S.swing === 67 ? ' · TRIPLET FEEL' : S.swing ? ' · SWING ' + S.swing + '%' : ''}`;
     $('#svPat').textContent = `PATTERN ${p + 1} / ${n}`;
     $$('#svNav [data-act="svpage"]').forEach(b => { b.disabled = n === 1; });
     const fl = $('#svNav [data-act="follow"]'); if (fl){ fl.classList.toggle('on', !!ui.follow); fl.hidden = n === 1; }

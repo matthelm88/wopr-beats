@@ -39,7 +39,7 @@
   function closeMenu(){ const w = $('#wmenu'); if (w) w.remove(); menu = null; }
   A.wmclose = closeMenu;
   A.wmpick = v => { const it = menu && menu.items[+v]; closeMenu(); if (it) it.pick(); };
-  A.cstyle = (v, b) => openMenu(b, 'STYLE', Object.keys(GENRES).map(g => ({label:GENRES[g].name, tag:GENRES[g].tempo + ' BPM', on:g === S.genre, pick:() => A.genre(g)})));
+  A.cstyle = (v, b) => { const lib = !!(S.src && S.src.lib); openMenu(b, 'STYLE', [{label:'WORLD LIBRARY', tag:'RANDOM', on:lib, pick:() => A.librand()}].concat(Object.keys(GENRES).map(g => ({label:GENRES[g].name, tag:GENRES[g].tempo + ' BPM', on:!lib && g === S.genre, pick:() => A.genre(g)})))); };
   A.ckit = (v, b) => {
     const nat = S.genre === 'funk' ? KITS.funk.findIndex(k => k.name === 'JAZZ') : -1;   // world kits live in FUNK after its own
     openMenu(b, 'KIT · ' + GENRES[S.genre].name, KITS[S.genre].map((k, i) => ({label:k.name, tag:nat >= 0 && i >= nat ? 'WORLD' : '', on:i === S.kit,
