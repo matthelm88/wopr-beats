@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · styles
+/* Punch Deck · styles
    Genre grooves: tempo, swing and the step probabilities each style generates from. Add a style here, then give it kits in kits.js.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */

@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: streamlined layout (v42)
+/* Punch Deck · patch: streamlined layout (v42)
    Five tabs instead of eight: BEAT · LIB · SONG · PERFORM · OUT.
    - BEAT holds every view of the beat, switched in place at the top: PADS (the old MACHINE), GRID (the full step view),
      BASS (the bass editor) and PO (the PO-35 mono view). Switching views is not a BACK step.

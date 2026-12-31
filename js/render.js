@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · render
+/* Punch Deck · render
    Draws every screen from the state. Patches can run after each draw with on('render', fn).
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */

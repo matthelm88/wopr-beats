@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · core
+/* Punch Deck · core
    Shared helpers, the five tracks, app state (S = the beat, ui = screen state), storage, dice and patch hooks.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */
@@ -70,4 +70,4 @@ function roll(key){
 const WOPR_VERSION = '15';
 const HOOKS = {};
 function on(ev, fn){ (HOOKS[ev] = HOOKS[ev] || []).push(fn); }
-function emit(ev, ...args){ (HOOKS[ev] || []).forEach(fn => { try { fn(...args); } catch(err){ console.error('[WOPR patch]', ev, err); } }); }
+function emit(ev, ...args){ (HOOKS[ev] || []).forEach(fn => { try { fn(...args); } catch(err){ console.error('[Punch Deck patch]', ev, err); } }); }

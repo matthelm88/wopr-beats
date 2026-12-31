@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: widescreen layout for computers (v47) and iPads held sideways (v51), and the version number by the title (v48)
+/* Punch Deck · patch: widescreen layout for computers (v47) and iPads held sideways (v51), and the version number by the title (v48)
    A landscape screen at least 1000 px wide and 560 px high gets a widescreen layout, by mouse or by finger. Phones never
    reach that height sideways, so they, an upright iPad and a small window keep the phone layout: the CSS sits under html.wide.
    - html.two: an iPad (up to 1299 px wide), or a computer window under 1100 px. Two columns, so steps stay big enough
@@ -78,7 +78,7 @@
     if (g) g.insertAdjacentHTML('beforebegin', '<section class="wideonly"><h2>ON A WIDE SCREEN</h2><p>A wide window shows more at once. BEAT has the controls and pads on the left, the drums over the bass in the middle, and the effects on the right; EFFECTS and PO VIEW switch the right side. Click a big sound button (KICK, SNARE and so on) or a drum name to pick the sound that the pads, LOCK and SOLO work on. Drag along a row to paint steps. LIB and PERFORM keep the steps in view too. On an iPad held sideways, CONTROLS, EFFECTS and PO VIEW switch the left side, and ALL, DRUMS and BASS above the steps choose what to show, so one of them can fill the height. Turn the iPad upright, or make the window narrow, and you get the phone layout.</p></section>');
     document.body.insertAdjacentHTML('beforeend', `<style>
       .brand{position:relative}
-      .ver{position:absolute;left:calc(50% + 23px);top:1px;font-weight:400;font-size:10px;line-height:1;letter-spacing:0;color:var(--amber)}   /* takes no room, so the phone header stays put */
+      .ver{font-weight:400;font-size:10px;line-height:1;letter-spacing:0;color:var(--amber)}
       .wsw,#wTop,.wideonly{display:none}
       .desk #wPick,.wide #wPick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:max(44px,7.6cqh)}
       .desk #wPick .btn,.wide #wPick .btn{padding:0 2px;font-size:clamp(17px,3cqh,22px)}
@@ -87,8 +87,9 @@
       .wide .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-inline:16px;column-gap:24px}
       body:is(.wide *)::after{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}   /* no dark corners: there is content in them */
       .wide .top{border:0;gap:14px;padding-block:8px}
-      .wide .brand{order:-1;align-items:flex-start}
-      .wide .ver{left:46px;top:0;font-size:16px}
+      .wide .brand{order:-1;align-items:flex-start;padding-right:30px}
+      .wide .brand span{letter-spacing:.3em}
+      .wide .ver{position:absolute;right:0;top:0;font-size:16px}
       .wide .tbtn,.wide .btn,.wide .big,.wide .pad,.wide .fx{transition:border-color .1s}
       @media (hover:hover){
       .wide .tbtn:hover:not(:disabled),.wide .btn:hover:not(:disabled),.wide .pad:hover,.wide .fx:hover,.wide .cell:hover,.wide .bc:hover,.wide .scell:hover{border-color:var(--fg)}
@@ -180,9 +181,8 @@
       .wide.two .top{gap:10px}
       .wide.two .brand span{font-size:0}
       .wide.two .brand .ver{font-size:15px}
-      .wide.two .brand{padding-right:20px;font-size:26px}
-      .wide.two .ver{left:54px}
-      .wide.two .hright{gap:5px}
+      .wide.two .brand{padding-right:28px;font-size:22px}
+            .wide.two .hright{gap:5px}
       .wide.two .nav{gap:12px}
       .wide.two .runbar{justify-content:space-between}
       .wide.two .runstat{display:none}

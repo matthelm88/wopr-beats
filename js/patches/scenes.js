@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: RIDDIM SCENES
+/* Punch Deck · patch: RIDDIM SCENES
    Writes the song (or the beat) into a Teenage Engineering EP-40 project file as real patterns, scenes and a song list.
    You open a project file (.ppak) saved with TE's EP Sample Tool, add scenes to it, save a new file and load that with the same tool.
    Everything already in the project stays: pads, sounds, patterns and scenes. The file you opened is never changed.
@@ -84,7 +84,7 @@
     return {name, dir:false, head:h, data};
   }
 
-  /* ---------- WOPR pattern -> EP pattern files ---------- */
+  /* ---------- Punch Deck pattern -> EP pattern files ---------- */
   const has = v => v !== null && v !== undefined;
   const late = i => S.swing === 67 ? TRI3[i % 4] : i % 2 ? S.swing / 100 * .6 : 0;     // swing and triplet feel, as the app plays them
   function drums(P){
@@ -230,7 +230,7 @@
   A.scSave = async () => {
     try {
       const url = URL.createObjectURL(await build()), a = document.createElement('a');
-      a.href = url; a.download = `${pj.name.replace(/ \+ WOPR$/, '')} + WOPR.ppak`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+      a.href = url; a.download = `${pj.name.replace(/ \+ (WOPR|PUNCH DECK)$/, '')} + PUNCH DECK.ppak`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
       say('SAVED TO DOWNLOADS. LOAD IT WITH THE EP SAMPLE TOOL.');
     } catch(_){ say('THE FILE COULD NOT BE SAVED IN THIS BROWSER.'); }
   };

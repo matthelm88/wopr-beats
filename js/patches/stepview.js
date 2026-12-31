@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: full step view
+/* Punch Deck · patch: full step view
    A page that shows one 16-step pattern as big as the screen allows:
    - every drum sound named on the left, its hits across 16 numbered steps (tap a step to add or remove it)
    - under it the bass line as a step sequencer: one row per note it uses, with holds, accents and slides

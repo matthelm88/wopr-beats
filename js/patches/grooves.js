@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: groove library + crossbreed
+/* Punch Deck · patch: groove library + crossbreed
    Adds a LIB tab: a library of documented grooves from around the world (jazz, blues, soul, Cuban, Caribbean,
    Brazilian, African, Middle Eastern, Indian, European, electronic), each written out on the 16-step grid.
    - LOAD ORIGINAL plays a groove as written, with a kit made for it (three new kits: JAZZ, SOUL, HAND).
@@ -780,14 +780,7 @@
       if (g % 16 === 0) fxBoundary(g, nextT);
       const base = g % S.len, sw = d * TRI_OFF[base % 4];
       const f = fxStep(g, base, nextT);
-      plan(f, g, base, d).forEach(e => {
-        const t = nextT + e.off + (e.sw ? sw : 0);
-        fxPm = e.pm || 1; fxLv = e.lv || 1;
-        if (e.voice) VOICE[e.voice](t);
-        else if (e.noise) noiseHit(t);
-        else { playStep(e.idx, t); vq.push({t, idx:e.idx}); }
-      });
-      fxPm = 1; fxLv = 1;
+      plan(f, g, base, d).forEach(e => playEvent(e, nextT + e.off + (e.sw ? sw : 0)));
       fxAudio(f, nextT, d, g, sw);
       nextT += d; gstep++;
     }

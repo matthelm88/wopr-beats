@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · example patch
+/* Punch Deck · example patch
    A template, not loaded until you add it to PATCHES in patches.js.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */

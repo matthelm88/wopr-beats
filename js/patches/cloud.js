@@ -1,12 +1,13 @@
-/* WOPR Beat Machine · patch: save beats to GitHub
+/* Punch Deck · patch: save beats to GitHub
    Keeps every saved beat in one secret gist on your own GitHub account, so clearing the browser or changing phones doesn't lose them.
    It needs a GitHub key that can only touch gists. You paste it once per browser on the OUT tab; it stays in that browser and is sent only to api.github.com.
    Merging never drops a beat: beats from both sides are kept, and a beat you delete is remembered as deleted.
    All files share one global scope: anything defined in an earlier file can be used here. */
 (() => {
+  /* FILE, DESC and the wopr. names keep the app's old name on purpose: saves made before the rename are found by them */
   const API = 'https://api.github.com', FILE = 'wopr-beats-saves.json', DESC = 'WOPR Beat Machine saves';
   const KEY = 'wopr.saved', CFG = 'wopr.cloud', GONE = 'wopr.gone', MAX = 300;
-  const NEWKEY = 'https://github.com/settings/personal-access-tokens/new?name=WOPR+beats&description=Saves+my+beats&gists=write';
+  const NEWKEY = 'https://github.com/settings/personal-access-tokens/new?name=Punch+Deck&description=Saves+my+beats&gists=write';
   let cfg = Object.assign({key:'', gist:'', dirty:false}, store.get(CFG, {}));
   let busy = null, again = false, timer = 0, note = '', bad = false;
   const el = id => document.getElementById(id);
@@ -80,7 +81,7 @@
     const goneList = [...gone].sort((a, b) => Number(b) - Number(a)).slice(0, 1000); store.set(GONE, goneList);
     const same = far && far.saves.length === list.length && list.every((x, i) => String(far.saves[i].id) === String(x.id)) && far.gone.length === goneList.length;
     if (!same){
-      const files = {[FILE]:{content:JSON.stringify({app:'WOPR Beat Machine', kind:'saves', format:1, exported:new Date().toISOString(), saves:list, gone:goneList})}};
+      const files = {[FILE]:{content:JSON.stringify({app:'Punch Deck', kind:'saves', format:1, exported:new Date().toISOString(), saves:list, gone:goneList})}};
       if (cfg.gist) await call('/gists/' + cfg.gist, 'PATCH', {files});
       else cfg.gist = (await call('/gists', 'POST', {description:DESC, public:false, files})).id;
     }

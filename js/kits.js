@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · kits
+/* Punch Deck · kits
    Synthesized drum kits, three per style. Each sound is a list of layers (tone, noise, metal, clap, fm) played by audio.js.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */

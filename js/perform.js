@@ -1,5 +1,5 @@
-/* WOPR Beat Machine · perform
-   PERFORM page: 48 punch-in effects from Teenage Engineering gear in three banks, the pattern-end switching rules,
+/* Punch Deck · perform
+   PERFORM page: 48 punch-in effects from Teenage Engineering gear in three banks, a fourth bank made for the EP-40 (v54), the pattern-end switching rules,
    recording effects into the pattern (automation), TEMP SAVE and RESET, and the pad touch handling.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */
@@ -21,8 +21,18 @@ const FXDEF = [
   ['GLTF','GLITCH FAST','PO-28'], ['BLND','BLINDS','PO-28'], ['NOIS','NOISE','PO-28'], ['DLOW','DISTORT LOW','PO-24'],
   ['DHI','DISTORT HIGH','PO-24'], ['DUCK','DUCK','OP-Z'], ['STER','STEREO','OP-Z'], ['TAPE','TAPE STOP','EP-133'],
   ['TREM','TREMOLO','EP-133'], ['PRND','PITCH RANDOM','EP-133'], ['FLFO','FILTER LFO','EP-133'], ['SLCE','SLICE','EP-133'],
+  // BANK 4 · LIVE (v54): these only change which notes play, when and how hard, so all of them reach the Riddim
+  ['S32','STUTTER 32','NOTES'], ['RUP','ROLL FASTER','NOTES'], ['RDN','ROLL SLOWER','NOTES'], ['DBL','DOUBLE TIME','NOTES'],
+  ['BUP','BASS UP','BASS'], ['BDN','BASS DOWN','BASS'], ['BJMP','BASS JUMP','BASS'], ['BSOL','BASS ONLY','BASS'],
+  ['DSOL','DRUMS ONLY','DRUMS'], ['KSOL','KICK ONLY','DRUMS'], ['CHNC','CHANCE','NOTES'], ['BFIL','RANDOM FILL','DRUMS'],
+  ['SWNG','SWING','NOTES'], ['ACNT','ACCENT','NOTES'], ['FDIN','FADE IN','NOTES'], ['FOUT','FADE OUT','NOTES'],
 ];
-const BANKS = [['K.O','PO-33 · 35'], ['TONE','PO-35 · 32 · 12'], ['CHOP','PO · OP-Z · EP']];
+const BANKS = [['K.O','PO-33 · 35'], ['TONE','PO-35 · 32 · 12'], ['CHOP','PO · OP-Z · EP'], ['LIVE','RIDDIM']];
+/* effects made of filters, echo and the like: no notes change, so the Riddim plays on as before (live.js dims them while it is connected) */
+const FXAPP = new Set(['UNI','UNIL','TG','SQSH','EQSW','LPF','LPSW','HPF','HPSW','DIST','CRSH','DLY','FDBK','BLND','NOIS','DLOW','DHI','DUCK','STER','TREM','FLFO','SLCE']);
+/* in HOLD MODE these end the moment you let go: they never move a step, so there is no pattern to finish */
+const FXNOW = new Set(['BUP','BDN','BJMP','BSOL','DSOL','KSOL']);
+const DRUMS_ONLY = IDS.slice();
 const FXNAME = Object.fromEntries(FXDEF.map(([id, n]) => [id, n]));
 const FXBANK = Object.fromEntries(FXDEF.map(([id], i) => [id, Math.floor(i / 16)]));
 if (ui.bank === undefined) ui.bank = 0;
@@ -40,7 +50,8 @@ function hasAuto(){ return !!(S.auto && S.auto.some(Boolean)); }
 function later(t, fn){ setTimeout(fn, Math.max(0, (t - AC.currentTime) * 1000)); }
 
 /* ---------- which steps play ----------
-   Returns the events for global step g: {idx, off, sw, pm (pitch), lv (level), voice, noise}. */
+   Returns the events for global step g: {idx, off, sw, pm (pitch), lv (level), voice, noise,
+   bs (bass shift in semitones), tom (which tom), only (the sounds let through), ch (chance)}. */
 function plan(f, g, base, d){
   const dflt = [{idx:base, off:0, sw:true}];
   if (!f) return dflt;
@@ -93,9 +104,48 @@ function plan(f, g, base, d){
     case 'FILL': case 'FILF': { const n = f.id === 'FILF' ? 2 : 1, lv = .3 + .7 * (base % 16) / 15, r = [one(base)];
       for (let q = 0; q < n; q++) r.push({idx:base, voice:'snare', off:q * d / n, sw:q === 0, lv});
       return r; }
+    // pitch down here covers the bass; the drums are pitched in pitchSet() (audio.js) and stay on their pads on the Riddim
+    case 'OCTU': case 'BUP': return [one(base, 0, true, {bs:12})];
+    case 'OCTD': case 'BDN': return [one(base, 0, true, {bs:-12})];
+    case 'BJMP': return [one(base, 0, true, {bs:base % 4 >= 2 ? 12 : 0})];
+    case 'BSOL': return [one(base, 0, true, {only:['bass']})];
+    case 'DSOL': return [one(base, 0, true, {only:DRUMS_ONLY})];
+    case 'KSOL': return [one(base, 0, true, {only:['kick']})];
+    // rolls repeat the last step that has a hit, so they never land on silence
+    case 'S32': { const s = lastHit(f); return [one(s, 0, false), one(s, d / 2, false)]; }
+    case 'RUP': case 'RDN': { const c = k % 16, q = Math.floor(c / 4), iv = [2, 1, .5, .25][f.id === 'RUP' ? q : 3 - q], s = lastHit(f), r = [];
+      if (iv > 1) return c % 2 ? [] : [one(s, 0, false)];
+      for (let x = 0; x < 1; x += iv) r.push(one(s, x * d, false));
+      return r; }
+    case 'DBL': return [one(i0 + 2 * k, 0, false), one(i0 + 2 * k + 1, d / 2, false)];
+    // each hit plays or not by chance; the first beat of the pattern always does
+    case 'CHNC': return [one(base, 0, true, {ch:base % 16 ? .6 : 1})];
+    // the last four steps of each pattern become a new fill every time; the bass plays on
+    case 'BFIL': { const c = base % 16, r = [one(base, 0, true, c < 12 ? {} : {only:['bass']})];
+      if (c < 12) return r;
+      const n = rnd() < .4 ? 2 : 1;
+      for (let q = 0; q < n; q++) if (q || c === 12 || c === 15 || rnd() < .85)
+        r.push({idx:base, voice:['snare','snare','tom','tom','kick'][Math.floor(rnd() * 5)], tom:[0, 1, 1, 2][c - 12], off:q * d / n, sw:q === 0, lv:.7 + .1 * (c - 12)});
+      return r; }
+    // off-beat steps come late; a beat that already swings goes straight
+    case 'SWNG': return [one(base, base % 2 && S.swing < 50 ? d * .4 : 0, false)];
+    case 'ACNT': return [one(base, 0, true, {lv:base % 4 ? .5 : 1.25})];
+    // fades run to the end of the pattern (or of the next one, if it is nearly over) and stay there until you end them
+    case 'FDIN': case 'FOUT': { const c = f.g0 % 16, x = Math.min(1, k / ((c > 12 ? 32 : 16) - c)); return [one(base, 0, true, {lv:Math.max(.05, f.id === 'FDIN' ? x : 1 - x)})]; }
     case 'NOIS': return [one(base), {idx:base, noise:true, off:0, sw:true}];
   }
   return dflt;
+}
+/* the last step at or before the punch-in that has something on it (worked out once per punch) */
+function lastHit(f){
+  if (f.src === undefined){
+    const L = S.len, B = S.bass && S.bass.n && S.bass.n.length === L ? S.bass.n : null; f.src = f.i0;
+    for (let n = 0; n < L; n++){
+      const i = (f.i0 - n + L) % L;
+      if (IDS.some(id => S.main[id][i] && !muted(id)) || (B && B[i] !== null && B[i] !== undefined && !muted('bass'))){ f.src = i; break; }
+    }
+  }
+  return f.src;
 }
 function noiseHit(t){
   LAYER.noise({t:'noise', ft:'bandpass', f:1200 + rnd() * 6000, q:1.4, dec:.04 + rnd() * .09, v:.45}, t, master, 1, 1);
@@ -190,6 +240,7 @@ function fxLift(id, activeHeld){
   if (fxPending && fxPending.type === 'swap' && fxPending.id === id){
     fxPending = live && !activeHeld ? {type:'stop'} : null; fxShow(); return;
   }
+  if (live && live.id === id && FXNOW.has(id) && !fxPending && !activeHeld){ live = null; fxShow(); return; }
   if (live && live.id === id && !(fxPending && fxPending.type === 'swap')){ fxPending = {type:'stop'}; fxShow(); }
 }
 function fxAllOff(){ fxPending = live ? {type:'stop'} : null; fxShow(); }
@@ -239,7 +290,7 @@ function fxPads(){
     return `<button class="btn cyc${i === b ? ' on' : ''}${lit ? ' lit' : ''}" data-act="bank" data-v="${i}" aria-pressed="${i === b}"><small>${dev}</small>${i + 1} · ${n}</button>`;
   }).join('');
   $('#fxgrid').innerHTML = FXDEF.slice(b * 16, b * 16 + 16).map(([id, name, dev], i) =>
-    `<button class="fx" data-fx="${id}" aria-pressed="false"><span class="n">${i + 1}</span><span class="g">${dev}</span><span class="nm">${name}</span></button>`).join('');
+    `<button class="fx${FXAPP.has(id) ? ' apponly' : ''}" data-fx="${id}" aria-pressed="false"><span class="n">${i + 1}</span><span class="g">${dev}</span><span class="nm">${name}</span></button>`).join('');
   fxShow();
   if (typeof fitFxNames === 'function') fitFxNames(true);
 }
@@ -265,7 +316,8 @@ function fxShow(){
   if (perfMsg) txt = perfMsg;
   else if (live){
     const n = FXNAME[live.id];
-    txt = swapTo ? `${n} → ${FXNAME[swapTo]} AT PATTERN END` : fxPending ? `${n} · ENDS AT PATTERN END` : n;
+    const app = FXAPP.has(live.id) && document.documentElement.classList.contains('lvon') ? ' · APP SOUND ONLY, NOT ON THE RIDDIM' : '';
+    txt = swapTo ? `${n} → ${FXNAME[swapTo]} AT PATTERN END` : fxPending ? `${n} · ENDS AT PATTERN END` : n + app;
   }
   else if (autoId) txt = `PLAYING RECORDED ${FXNAME[autoId]}`;
   else txt = ui.latch ? 'TAP A PAD TO PUNCH IN' : 'HOLD A PAD TO PUNCH IN';

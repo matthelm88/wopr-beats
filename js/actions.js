@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · actions
+/* Punch Deck · actions
    What every button does. A button with data-act="name" calls A.name(value, button). Patches can add new actions to A.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */
@@ -85,7 +85,7 @@ const A = {
   midi(){
     try {
       const blob = new Blob([midiBytes()], {type:'audio/midi'}), url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = `wopr-${S.genre}-d${S.defcon}-${S.len}steps.mid`; document.body.appendChild(a); a.click(); a.remove();
+      a.href = url; a.download = `punch-deck-${S.genre}-d${S.defcon}-${S.len}steps.mid`; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       log('MIDI SAVED · IN CLAUDE PREVIEW USE YOUR WEB ADDRESS');
     } catch(e){ log('MIDI EXPORT FAILED IN THIS BROWSER'); }

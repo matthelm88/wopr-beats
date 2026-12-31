@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · history
+/* Punch Deck · history
    Undo/redo history for the arrows in the top bar.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */

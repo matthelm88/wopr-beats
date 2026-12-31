@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: SEND TO RIDDIM
+/* Punch Deck · patch: SEND TO RIDDIM
    Adds a SEND TO RIDDIM button to the OUT tab. It plays the beat (and bass) into a Teenage Engineering EP-40 over USB MIDI
    and tells you when to hold RECORD. The Riddim follows the tempo sent from here.
    Drums go to group A on channel 10. Bass goes out on channel 2, so it can play one group B pad as notes.
@@ -9,7 +9,7 @@
   const PAD = {36:[39,1], 38:[40,2], 42:[41,3], 46:[42,4], 56:[43,5], 49:[44,6], 43:[45,7], 47:[46,8], 50:[47,9]};
   const BCH = 1;                                              // channel 2, counted from 0
   const LOOK = 150, KEY = 'wopr.riddim';
-  const cfg = Object.assign({oct:0}, store.get(KEY, {}));
+  const cfg = Object.assign({oct:0, root:60}, store.get(KEY, {}));
   let midi = null, outId = '', part = 'both', run = null, timer = null, muted = false;
   let sawRid = false;                                         // once a Riddim was here, unplugging it never hands its notes to another device
   let picked = false;                                         // true once you choose a device from the menu yourself
@@ -31,7 +31,7 @@
     }
     return ev;
   }
-  const bassShift = () => 12 * (Math.round((60 - baseOf()) / 12) + cfg.oct);   // MIDI 60 plays a pad at its own pitch
+  const bassShift = () => 12 * (Math.round((cfg.root - baseOf()) / 12) + cfg.oct);   // cfg.root: the note that plays the bass pad at its own pitch. 60 until MATCH BASS PAD learns it
   const baseOf = () => 28 + ((S.bass.key - 4 + 12) % 12) + 12 * (S.bass.oct || 0);   // same root as bass.js
   function bassNotes(){
     if (!hasBass()) return [];
@@ -131,8 +131,9 @@
     if (run && !dev()){ run = null; el('rdCue').hidden = true; }
     msg(dev() ? 'CONNECTED TO ' + dev().name.toUpperCase() : 'NO RIDDIM FOUND. CHECK THE CABLE AND THAT IT IS ON.'); draw(); emit('riddim');
   }
+  A.rdSetup = () => { A.riddim(); document.querySelectorAll('#rdPanel details').forEach(d => { d.open = true; }); el('rdCheck').scrollIntoView(); };
   A.riddim = () => { el('rdPanel').hidden = false; part = hasBass() ? 'both' : 'drums'; msg(dev() ? 'CONNECTED' : 'PLUG IN THE RIDDIM, THEN PRESS CONNECT'); draw(); };
-  A.rdClose = () => { halt(); el('rdCue').hidden = true; el('rdPanel').hidden = true; };
+  A.rdClose = () => { if (match) endMatch(); halt(); el('rdCue').hidden = true; el('rdPanel').hidden = true; };
   A.rdCon = async () => {
     if (!navigator.requestMIDIAccess){ msg('THIS BROWSER CAN\'T SEND MIDI. USE CHROME ON A COMPUTER, OR THE MIDIWEB BROWSER APP ON AN IPHONE.'); return; }
     try { midi = await navigator.requestMIDIAccess(); midi.onstatechange = pick; pick(); }
@@ -152,6 +153,25 @@
     msg('SENT THREE BASS NOTES. THEY SHOULD GO UP IN PITCH.');
   };
   A.rdBass = bassTest;
+  /* MATCH BASS PAD: the pad's own note, as the Riddim sends it when tapped, is taken as the note that plays it at its own pitch.
+     The same note is then played back, so both can be compared by ear. */
+  let match = null;
+  const endMatch = () => { clearTimeout(match); match = null; el('rdMatch').classList.remove('on'); };
+  A.rdMatch = () => {
+    if (match){ endMatch(); msg('MATCH CANCELLED'); return; }
+    if (!dev()) return msg('CONNECT FIRST');
+    if (playing) stop();
+    match = setTimeout(() => { endMatch(); msg('NOTHING CAME IN. IS THE BASS PAD SET TO CHANNEL 2? THEN TRY AGAIN.'); }, 20000);
+    el('rdMatch').classList.add('on'); msg('WITH KEYS OFF, TAP THE BASS PAD ON THE RIDDIM ONCE');
+  };
+  on('riddimnote', (ch, n) => {
+    if (!match) return;
+    if (ch !== BCH){ msg(`THAT PAD SENT NOTE ${n} ON CHANNEL ${ch + 1}. SET THE BASS PAD TO CHANNEL 2, OR TAP THE RIGHT PAD.`); return; }
+    endMatch(); cfg.root = n; cfg.oct = 0; store.set(KEY, cfg); draw();
+    const d = dev(), t = performance.now() + 900;
+    d.send([0x90 + BCH, n, 100], t); d.send([0x80 + BCH, n, 0], t + 500);
+    msg(`MATCHED TO NOTE ${n}. THE APP PLAYS IT BACK NOW: IT SHOULD SOUND LIKE YOUR TAP. IF NOT, USE − OR + BELOW.`);
+  });
   A.rdOct = v => { cfg.oct = Math.max(-3, Math.min(3, cfg.oct + Number(v))); store.set(KEY, cfg); draw(); if (dev()) bassTest(); };
   A.rdGo = () => begin(part);
   A.rdAgain = () => begin(run ? run.part : part);
@@ -177,13 +197,17 @@
         <h3>1. SET THE LENGTH</h3><p id="rdDo"></p>
         <h3>2. RECORD</h3>
         <button class="btn" id="rdGo" data-act="rdGo" disabled>RECORD INTO THE RIDDIM</button>
-        <details><summary>CHECK THE SOUNDS FIRST</summary>
+        <details id="rdCheck"><summary>CHECK THE SOUNDS FIRST</summary>
+          <p><b>KEYS OFF:</b> with KEYS on, the Riddim plays the drum notes on whichever pad is selected. Press KEYS until it is off, in group A and in the bass group.</p>
           <p>Group A: 1 kick, 2 snare, 3 closed hat, 4 open hat, 5 metal, 6 crash, 7 to 9 low, mid and high tom. Group B: bass on pad 1.</p>
           <div class="rdrow"><button class="btn" data-act="rdKick">TEST KICK</button><button class="btn" data-act="rdBass">TEST BASS</button></div>
+          <div class="rdrow"><button class="btn" id="rdMatch" data-act="rdMatch">MATCH BASS PAD</button></div>
+          <p>If the bass is too high or low, press MATCH BASS PAD, then tap the bass pad once.</p>
           <div class="rdrow"><span>BASS OCTAVE</span><button class="btn" data-act="rdOct" data-v="-1" aria-label="Bass octave down">−</button><b id="rdOct"></b><button class="btn" data-act="rdOct" data-v="1" aria-label="Bass octave up">+</button></div></details>
         <details><summary>FIRST-TIME SETUP ON THE RIDDIM</summary>
           <p><b>TEMPO:</b> hold SHIFT and press ERASE. Type 101, press ENTER, then MAIN. It now follows this app. Type 100 to undo.</p>
-          <p id="rdBassSet"><b>BASS:</b> put a bass sound on group B, pad 1, and tap that pad. Hold SHIFT and press SOUND, then press + until it says MIDI. Turn knob X to channel 2. Press MAIN. Do this once per project.</p></details>
+          <p><b>CHANNELS:</b> hold SHIFT and press ERASE. Type 120, press ENTER, then MAIN. Drums are then heard on channel 10 only, so bass notes can't set off other pads. Type 110 to undo.</p>
+          <p id="rdBassSet"><b>BASS:</b> put a bass sound on group B, pad 1, and tap that pad. Hold SHIFT and press SOUND, let go, then press + until it says MIDI. Turn knob X to channel 2. Press MAIN. Do this once per project.</p></details>
       </div></div>
       <div id="rdCue" role="alertdialog" aria-label="Recording" hidden><p id="rdBig" role="alert"></p><p id="rdSmall"></p><div id="rdBar"><i></i></div>
         <div id="rdAsk" hidden><button class="btn" data-act="rdYes">YES</button><button class="btn" data-act="rdOnly" data-v="bass" data-both>NO BASS</button><button class="btn" data-act="rdOnly" data-v="drums" data-both>NO DRUMS</button><button class="btn" data-act="rdAgain">TRY AGAIN</button></div>
@@ -197,7 +221,7 @@
         .rdhd{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-display);font-size:26px;letter-spacing:.08em}
         .rdrow{display:flex;gap:8px;align-items:center;margin:4px 0}#rdPanel .rdrow .btn{flex:1 1 0;min-width:0;padding:4px 6px}.rdrow span{flex:2}#rdOct{min-width:2em;text-align:center;font-size:20px}
         #rdOut{flex:1;min-height:48px;background:var(--panel);color:var(--fg);border:1px solid var(--line);font:inherit;font-size:16px}
-        #rdPanel #rdMsg{color:var(--amber);min-height:1.45em}#rdPanel #rdGo{min-height:72px;font-size:clamp(20px,6vw,28px);background:var(--fg);color:var(--bg);text-shadow:none}#rdPanel #rdGo:disabled{opacity:.35}
+        #rdPanel #rdMsg{color:var(--amber);min-height:1.45em;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1}#rdPanel #rdGo{min-height:72px;font-size:clamp(20px,6vw,28px);background:var(--fg);color:var(--bg);text-shadow:none}#rdPanel #rdGo:disabled{opacity:.35}
         #rdPanel summary{cursor:pointer;min-height:44px;padding-top:12px;font-family:var(--f-display);font-size:19px;letter-spacing:.06em}#rdPanel details p{margin-bottom:8px}
         #rdCue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px;text-align:center}
         #rdCue p{margin:0}#rdBig{font-family:var(--f-display);font-size:clamp(72px,20vw,170px);line-height:.85}#rdSmall{font-size:21px;line-height:1.35;max-width:26em}

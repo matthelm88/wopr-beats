@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · audio
+/* Punch Deck · audio
    Web Audio engine: output chain, drive/bit-crush shapers, the layer synths and pitch effects.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */
@@ -11,6 +11,7 @@ let AC = null, master = null, noiseBuf = null, fxFilt = null, fxGate = null;
 let fxHP = null, fxEQ = null, fxDry = null, fxDistG = null, fxCrushG = null, fxSum = null, fxPan = null, fxComp = null;
 let dly = null, dlySend = null, dlyFb = null;
 let fxEff = null, fxPm = 1, fxLv = 1;   // effect in charge, plus per-hit pitch and level set by the sequencer
+let fxBs = 0, fxTom = null, fxOnly = null, fxCh = 1;   // v54, per hit: bass shift in semitones, which tom (0 high to 2 low), the only sounds let through, chance of playing
 function makeCurve(drive, bits){
   const n = 2048, c = new Float32Array(n), k = 1 + drive * 24, nrm = Math.tanh(k);
   for (let i = 0; i < n; i++){

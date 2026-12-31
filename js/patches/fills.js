@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: fills with toms and crash (v44)
+/* Punch Deck · patch: fills with toms and crash (v44)
    Two new lanes, TOMS and CRASH (added to TRACKS in core.js), used by fills:
    - Every fill (the FILL button, the LIB style fills, crossbreeds, song fills) moves some of its snare hits onto the toms,
      in one of six shapes: falling, all toms, roll then toms, alternating, half and half, or floor tom with kick.
@@ -88,7 +88,7 @@
   /* toms sound at their pitch: high, mid or low by their place in the bar */
   const _tom = VOICE.tom;
   VOICE.tom = t => {
-    const i = hitIdx >= 0 ? hitIdx : tapIdx, L = i >= 0 && S.main && S.main.tom ? tomLevel(S.main.tom, i) : 1;
+    const i = hitIdx >= 0 ? hitIdx : tapIdx, L = fxTom !== null ? fxTom : i >= 0 && S.main && S.main.tom ? tomLevel(S.main.tom, i) : 1;
     const o = fxPm; fxPm = o * TOM_PITCH[L];
     try { _tom(t); } finally { fxPm = o; }
   };

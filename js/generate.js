@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · generate
+/* Punch Deck · generate
    Rolls new beats (NEW BEAT, TWEAK, FILL) and changes the length.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */

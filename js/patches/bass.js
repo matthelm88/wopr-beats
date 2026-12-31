@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: bass generator
+/* Punch Deck · patch: bass generator
    Adds a BASS tab with a one-note-at-a-time bass line (like a mono synth or the M-VAVE FM-1 playing one part).
    - The line matches the STYLE: acid lines for BIG BEAT, EBM sequences for INDUSTRIAL, root 8ths for PUNK,
      kick-locked syncopation and octave pops for FUNK, sparse odd intervals for IDM and JUNKYARD.
@@ -221,15 +221,17 @@
     const d = stepDur(), nx = (idx + 1) % S.len, g = B.g[idx] || 1;
     let dur = g * d * .92;
     if (g <= 1 && B.n[nx] !== null && B.n[nx] !== undefined && B.s[nx]) dur = d * 1.05;   // legato into a slide
-    bassPlay(base(B) + o, t, dur, B.a[idx], !!B.s[idx]);
-    emit('bassnote', base(B) + o, t, dur, B.a[idx], idx);     // live.js sends it to the Riddim
+    const m = base(B) + o + fxBs;                             // fxBs: octave effects move the bass here and on the Riddim
+    bassPlay(m, t, dur, B.a[idx], !!B.s[idx]);
+    emit('bassnote', m, t, dur, B.a[idx], idx);     // live.js sends it to the Riddim
   }
   const _ps = playStep;
   playStep = function(idx, t){
     const drumSolo = IDS.some(id => ui.solo[id]), bh = ui.bassHear || 'mix';
     if (bh !== 'solo' || drumSolo || ui.poSolo) _ps(idx, t);
     if (!S.bass || bh === 'mute' || ui.poSolo || (drumSolo && bh !== 'solo')) return;
-    try { bassStep(idx, t); } catch(err){ console.error('[WOPR bass]', err); }
+    const bn = S.bass.n[idx]; if (bn === null || bn === undefined || !heard('bass')) return;   // muted, or an effect holds it back
+    try { bassStep(idx, t); } catch(err){ console.error('[Punch Deck bass]', err); }
   };
   function previewNote(o){ try { audio(); bassPlay(base(S.bass) + o, AC.currentTime + .01, .3, 0, false); emit('bassnote', base(S.bass) + o, AC.currentTime, .3, 0, -1); } catch(_){} }
   window.BASS = {base, inKey};                              // live.js turns notes from the Riddim into steps with these
@@ -247,7 +249,7 @@
   }
   function bassText(){
     const B = S.bass;
-    let s = `WOPR BASS · ${GENRES[B.genre].name} · ${NOTE[B.key]} ${SC_NAME[B.sc]} · ${toneOf(B).name} · ${S.tempo} BPM · ${S.len} STEPS\n`
+    let s = `PUNCH DECK BASS · ${GENRES[B.genre].name} · ${NOTE[B.key]} ${SC_NAME[B.sc]} · ${toneOf(B).name} · ${S.tempo} BPM · ${S.len} STEPS\n`
       + `Step number, then note (MIDI 60 = C4). ! accent · (soft) ghost note · ×2 hold 2 steps · ~ slide into the next note\n`;
     for (let p = 0; p < S.len / 16; p++){
       const rt = NOTE[(B.key + rootOf(B, p, 0) + 120) % 12];
@@ -367,7 +369,7 @@
     bmidi(){
       try {
         const url = URL.createObjectURL(new Blob([bassMidi()], {type:'audio/midi'})), a = document.createElement('a');
-        a.href = url; a.download = `wopr-bass-${S.bass.genre}-${NOTE[S.bass.key].replace('#', 's')}-${S.len}steps.mid`;
+        a.href = url; a.download = `punch-deck-bass-${S.bass.genre}-${NOTE[S.bass.key].replace('#', 's')}-${S.len}steps.mid`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
         say('BASS MIDI SAVED · CHANNEL 1');
       } catch(_){ say('MIDI EXPORT FAILED IN THIS BROWSER'); }

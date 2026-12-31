@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: SONG tab (arranger)
+/* Punch Deck · patch: SONG tab (arranger)
    Turns the current main beat into a song: INTRO, RISE, MAIN, OUTRO, FINISH, drums + bass for each.
    - MAIN is your beat and bass as they are. INTRO, RISE and FINISH are built from MAIN.
    - INTRO and OUTRO share one pattern. FM-1 slots: A = MAIN, B = INTRO/OUTRO, C = RISE, D = FINISH.
@@ -214,7 +214,7 @@
   function barNotes(b, p, B){ const r = []; for (let i = 0; i < 16; i++){ const j = p * 16 + i; if (has(b.n[j])) r.push(`${i + 1} ${noteTxt(b, j, B)}`); } return r; }
   function headTxt(T){
     const B = S.bass, bars = totalOf(T) / 16;
-    return `WOPR SONG · ${GENRES[S.genre].name}${B ? ` · ${NOTE[B.key]} ${SC_NAME[B.sc] || B.sc}` : ''} · ${S.tempo} BPM · ${bars} BARS · ${mmss(totalOf(T) * stepDur())}\n`;
+    return `PUNCH DECK SONG · ${GENRES[S.genre].name}${B ? ` · ${NOTE[B.key]} ${SC_NAME[B.sc] || B.sc}` : ''} · ${S.tempo} BPM · ${bars} BARS · ${mmss(totalOf(T) * stepDur())}\n`;
   }
   function fmText(){
     const T = tl(), B = S.bass;
@@ -294,7 +294,7 @@
       return [0x4D,0x54,0x72,0x6B, (L >>> 24) & 255, (L >> 16) & 255, (L >> 8) & 255, L & 255, ...trk];
     };
     return new Uint8Array([0x4D,0x54,0x68,0x64, 0,0,0,6, 0,1, 0,3, 0,96,
-      ...chunk([], -1, 'WOPR SONG'), ...chunk(dr, 9, 'DRUMS'), ...chunk(bs, 0, 'BASS')]);
+      ...chunk([], -1, 'PUNCH DECK SONG'), ...chunk(dr, 9, 'DRUMS'), ...chunk(bs, 0, 'BASS')]);
   }
 
   /* ---------- screen ---------- */
@@ -419,7 +419,7 @@
     smidi(){
       try {
         const url = URL.createObjectURL(new Blob([songMidi()], {type:'audio/midi'})), a = document.createElement('a');
-        a.href = url; a.download = `wopr-song-${S.genre}-${totalOf(tl()) / 16}bars.mid`;
+        a.href = url; a.download = `punch-deck-song-${S.genre}-${totalOf(tl()) / 16}bars.mid`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
         say('SONG MIDI SAVED · DRUMS CH 10 · BASS CH 1');
       } catch(_){ say('MIDI EXPORT FAILED IN THIS BROWSER'); }

@@ -1,13 +1,16 @@
-# WOPR Beat Machine
+# Punch Deck
 
 A drum-pattern generator for phone and computer, for the Pocket Operator PO-35, with a WarGames look. It also plays into a Teenage Engineering EP-40 Riddim over USB.
 
 **Open the app:** https://matthelm88.github.io/wopr-beats/
 
-The version number sits next to the WOPR title. The current version is V52.
+The version number sits next to the title. The current version is V55.
 
 ## What's new
 
+- **V55:** the app is now called Punch Deck (it was WOPR Beats). The web address and the saved data keep the old name, so links and saves still work.
+- **V54:** play the EP-40 live: a LIVE bank of 16 effects that change the notes, octave effects that move its bass, mutes for single sounds and whole groups, and PAD SHUFFLE.
+- **V53:** SETUP + SOUND CHECK keeps the drums and bass on their own sounds on the EP-40, MATCH BASS PAD sets the bass pitch, and drums or bass can be sent alone.
 - **V52:** search the help behind the **?** button, and the app lights up the buttons to press.
 - **V51:** wide layout on an iPad held sideways.
 - **V50:** RIDDIM SCENES turns a song into scenes in an EP-40 project file.
@@ -32,7 +35,7 @@ The version number sits next to the WOPR title. The current version is V52.
 | `js/render.js` | Draws every screen | change what a screen shows |
 | `js/actions.js` | What each button does | change a button's behaviour |
 | `js/main.js` | Starts the app, loads patches | rarely |
-| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `fills.js` TOMS and CRASH lanes for fills, `stepview.js` GRID view of one pattern's drum and bass steps, `riddim.js` SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI, `live.js` LIVE ON RIDDIM: plays the running beat on an EP-40 over USB MIDI as you edit it, and lets its pads fill in steps, `scenes.js` RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list, `cloud.js` KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist, `wide.js` the computer layout: a computer window at least 1100 px wide, or an iPad held sideways, shows controls, drums, bass and effects side by side, and phones never see it, `help.js` HELP behind the ?: search for a task and the buttons light up; its task list is at the top of the file, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
+| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `fills.js` TOMS and CRASH lanes for fills, `stepview.js` GRID view of one pattern's drum and bass steps, `riddim.js` SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI, `live.js` LIVE ON RIDDIM: plays the running beat on an EP-40 over USB MIDI as you edit it, and lets its pads fill in steps, `liveplay.js` MUTES and PAD SHUFFLE on PERFORM, `scenes.js` RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list, `cloud.js` KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist, `wide.js` the computer layout: a computer window at least 1100 px wide, or an iPad held sideways, shows controls, drums, bass and effects side by side, and phones never see it, `help.js` HELP behind the ?: search for a task and the buttons light up; its task list is at the top of the file, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
 
 All scripts share one global scope, so a later file can use anything an earlier file defines. The load order is the list of `<script>` tags at the bottom of `index.html`.
 
@@ -48,6 +51,6 @@ A patch can add button actions (`A.name = ...`), run after every redraw (`on('re
 
 Upload only the files that changed (GitHub: **Add file → Upload files**, drag them in, **Commit changes**). Keep the folder structure: files in `js/` go in the `js` folder.
 
-Each script tag ends in `?v=52`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=53`) and upload `index.html` too, so phones load the new files instead of old cached copies.
+Each script tag ends in `?v=55`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=56`) and upload `index.html` too, so phones load the new files instead of old cached copies.
 
 After you commit, GitHub publishes the site by itself. The **Actions** tab shows a green tick when it's done. If the app still shows the old version after that, refresh the page.

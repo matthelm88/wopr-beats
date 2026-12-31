@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · moves
+/* Punch Deck · moves
    Section moves, spices and ROLL A SONG.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */

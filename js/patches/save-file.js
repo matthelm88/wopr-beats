@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: export and load saves
+/* Punch Deck · patch: export and load saves
    Adds EXPORT and LOAD to the SAVED tab so your saves can live outside the browser.
    EXPORT makes a .json file and opens the iPhone share sheet (Save to Files, Mail, AirDrop...).
    LOAD picks a file and merges its saves into the SAVED list, skipping ones already there. */
@@ -33,8 +33,8 @@
   A.exportSaves = async () => {
     const list = store.get(KEY, []);
     if (!list.length){ say('NOTHING SAVED YET'); return; }
-    const name = `wopr-saves-${new Date().toISOString().slice(0, 10)}.json`;
-    const data = JSON.stringify({app:'WOPR Beat Machine', kind:'saves', format:1, exported:new Date().toISOString(), saves:list});
+    const name = `punch-deck-saves-${new Date().toISOString().slice(0, 10)}.json`;
+    const data = JSON.stringify({app:'Punch Deck', kind:'saves', format:1, exported:new Date().toISOString(), saves:list});
     let file = null;
     try { file = new File([data], name, {type:'application/json'}); } catch(_){}
     if (file && navigator.canShare && navigator.canShare({files:[file]})){
@@ -64,7 +64,7 @@
     r.onload = () => {
       let incoming = null;
       try { const o = JSON.parse(r.result); incoming = Array.isArray(o) ? o : o && o.saves; } catch(_){}
-      if (!Array.isArray(incoming)){ say('THAT FILE IS NOT A WOPR SAVES FILE'); return; }
+      if (!Array.isArray(incoming)){ say('THAT FILE IS NOT A PUNCH DECK SAVES FILE'); return; }
       const good = incoming
         .filter(it => it && /^\d+$/.test(String(it.id)) && typeof it.data === 'string' && validBeat(it.data))
         .map(it => ({id:String(it.id), name:clean(it.name || 'LOADED BEAT'), date:clean(it.date || ''), data:it.data}));

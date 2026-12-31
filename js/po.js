@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · po
+/* Punch Deck · po
    PO-35 helpers: step lists, mono squeeze, slots and chain, copy text and MIDI export.
    All files share one global scope: anything defined in an earlier file can be used here.
    Load order is set in index.html. */
@@ -35,7 +35,7 @@ function strategy(){
   return out;
 }
 function allText(){
-  let s = `WOPR BEAT · ${GENRES[S.genre].name} · DEFCON ${S.defcon} · ${S.tempo} BPM · ${S.len} STEPS\n`;
+  let s = `PUNCH DECK BEAT · ${GENRES[S.genre].name} · DEFCON ${S.defcon} · ${S.tempo} BPM · ${S.len} STEPS\n`;
   for (let p = 0; p < S.len / 16; p++){
     const lo = p * 16;
     s += `\nPATTERN ${p + 1}${roleTxt(p).toUpperCase()}\n`;

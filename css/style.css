@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · all styles. Colors and fonts are the tokens at the top. */
+/* Punch Deck · all styles. Colors and fonts are the tokens at the top. */
 /* Layout: one-screen phosphor terminal sized for a phone held upright.
    Header and transport are fixed height; every row in between is sized from the middle area's height (cqh),
    so MACHINE and PO VIEW always fit the screen exactly with no scrolling. */
@@ -35,8 +35,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 
 /* header */
 .top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:5px;border-bottom:1px dashed var(--line)}
-.brand{font-family:var(--f-display);font-size:22px;line-height:.9;letter-spacing:.08em;display:flex;flex-direction:column;align-items:center}
-.brand span{font-size:10px;letter-spacing:.3em;color:var(--dim)}
+.brand{font-family:var(--f-display);font-size:19px;line-height:.95;letter-spacing:.02em;white-space:nowrap;display:flex;flex-direction:column;align-items:center}
+.brand span{font-size:10px;letter-spacing:.08em;color:var(--dim)}
 .tbtn{background:none;border:1px solid var(--line);font-family:var(--f-display);font-size:17px;padding:2px 8px;min-height:32px;cursor:pointer}
 .tbtn:disabled{opacity:.3;cursor:default}
 .hist{display:flex;align-items:center;gap:4px;font-family:var(--f-display);font-size:17px;font-variant-numeric:tabular-nums}

@@ -1,4 +1,4 @@
-/* WOPR Beat Machine · patch: LIVE ON RIDDIM (v49)
+/* Punch Deck · patch: LIVE ON RIDDIM (v49)
    With LIVE on, the beat that is playing here plays on a Teenage Engineering EP-40 over USB MIDI, on the EP-40's own sounds.
    - It follows the normal clock, so step edits, SOLO, SONG, LIB grooves and the effects that move steps are heard as they happen.
      Effects that only change the sound (filters, distortion, echo) stay in the app.
@@ -8,8 +8,8 @@
    All files share one global scope: anything defined in an earlier file can be used here. */
 (() => {
   const KEY = 'wopr.live', AHEAD = .1;                         // seconds: how early notes are handed to the browser, same as the sequencer
-  const cfg = Object.assign({live:false, sound:false}, store.get(KEY, {}));
-  const save = () => store.set(KEY, {live:cfg.live, sound:cfg.sound});
+  const cfg = Object.assign({live:false, sound:false, drums:true, bass:true}, store.get(KEY, {}));
+  const save = () => store.set(KEY, {live:cfg.live, sound:cfg.sound, drums:cfg.drums, bass:cfg.bass});
   let take = false;                                           // PADS IN is armed
   const el = id => document.getElementById(id);
   const active = () => cfg.live && !!RIDDIM.dev() && !RIDDIM.busy();
@@ -39,6 +39,7 @@
   const toAudio = ms => (ms - Math.min(...gaps) - lat()) / 1000;
 
   /* ---------- sending ---------- */
+  const offs = {};                                            // per pad: its waiting note-off
   let q = [], held = null, sent = [];                         // q: waiting notes; held: the bass note sounding; sent: what went out lately
   function put(t, msg){ const e = {t, msg}; q.push(e); return e; }
   function flush(){
@@ -70,21 +71,29 @@
   }
   const ms2 = () => Math.min(.05, stepDur() / 2);
   function drum(id, t){
-    const note = id === 'tom' ? TOM_NOTES[hitIdx >= 0 ? tomLevel(S.main.tom, hitIdx) : 1] : TRACKS.find(x => x.id === id).note;
-    const p = RIDDIM.PAD[note]; if (!p) return;
+    if (!cfg.drums) return;
+    const note = id === 'tom' ? TOM_NOTES[fxTom !== null ? fxTom : hitIdx >= 0 ? tomLevel(S.main.tom, hitIdx) : 1] : TRACKS.find(x => x.id === id).note;
+    const p = RIDDIM.PAD[RIDDIM.swap[note] || note]; if (!p) return;   // swap: PAD SHUFFLE in liveplay.js
     const v = hitIdx >= 0 ? S.main[id][hitIdx] : 1;           // below 1 is a ghost note
     const vel = Math.max(1, Math.min(127, Math.round((v < 1 ? 45 : 100) * (fxLv || 1))));
-    if (playing){ put(t, [0x99, p[0], vel]); put(t + ms2(), [0x89, p[0], 0]); }
+    if (playing){
+      const o = offs[p[0]]; if (o && !o.done && o.t > t - .001) o.t = t - .001;   // a fast roll: let go before the next hit, never during it
+      put(t, [0x99, p[0], vel]); offs[p[0]] = put(t + ms2(), [0x89, p[0], 0]);
+    }
     else { const d = RIDDIM.dev(), now = performance.now(); d.send([0x99, p[0], vel], now); d.send([0x89, p[0], 0], now + 50); sent.push({n:p[0], at:now}); }
   }
   function bass(m, t, dur, acc){
+    if (!cfg.bass) return;
     const n = Math.max(0, Math.min(127, m + RIDDIM.shift() + Math.round(12 * Math.log2(fxPm || 1)))), c = RIDDIM.BCH;
     const vel = Math.max(1, Math.min(127, Math.round((acc > 0 ? 120 : acc < 0 ? 50 : 96) * (fxLv || 1))));
     if (!playing){ const d = RIDDIM.dev(), now = performance.now(); d.send([0x90 + c, n, vel], now); d.send([0x80 + c, n, 0], now + dur * 1000); sent.push({n, at:now}); return; }
     if (held && !held.off.done) held.off.t = Math.min(held.off.t, t - .001);   // one voice: the last note ends first
     put(t, [0x90 + c, n, vel]);
-    held = {n, off:put(t + dur, [0x80 + c, n, 0])};
+    held = {n, t, off:put(t + dur, [0x80 + c, n, 0])};
   }
+
+  RIDDIM.swap = {};                                           // app drum note -> the drum note whose pad plays it instead
+  RIDDIM.cutBass = () => { if (AC && held && !held.off.done){ held.off.t = Math.min(held.off.t, Math.max(AC.currentTime, held.t + .01)); flush(); } };
 
   /* ---------- listening to the sequencer ---------- */
   let inTick = false, hush = false;
@@ -127,6 +136,10 @@
   /* ---------- PADS IN: notes from the Riddim become steps ---------- */
   const DRUM = {};                                            // Riddim note -> sound here (all three tom pads fill the TOMS row)
   Object.entries(RIDDIM.PAD).forEach(([n, p]) => { DRUM[p[0]] = (TRACKS.find(x => x.note === +n) || {id:'tom'}).id; });
+  const drumOf = n => {                                       // with the pads shuffled, a tap means the sound that plays there now
+    const from = Object.keys(RIDDIM.PAD).find(a => RIDDIM.PAD[RIDDIM.swap[a] || a][0] === n);
+    return from ? DRUM[RIDDIM.PAD[from][0]] : DRUM[n];
+  };
   let input = null, bassIn = null;
   function listen(){
     const i = RIDDIM.input(); if (i === input) return;
@@ -140,6 +153,7 @@
   }
   function got(e){
     const [st, n, v] = e.data, k = st & 0xF0, ch = st & 15; if (k !== 0x90 && k !== 0x80) return;
+    if (k === 0x90 && v) emit('riddimnote', ch, n);           // MATCH BASS PAD in riddim.js listens for this, with LIVE on or off
     if (!active()) return;
     const at = e.timeStamp || performance.now();
     if (k === 0x80 || !v){                                    // a bass key let go: that sets the note's length
@@ -151,7 +165,7 @@
       return;
     }
     if (sent.some(s => s.n === n && at - s.at > -15 && at - s.at < 60)) return;   // our own note coming back
-    const isBass = ch === RIDDIM.BCH || n >= 48, id = isBass ? 'bass' : DRUM[n];
+    const isBass = ch === RIDDIM.BCH || n >= 48, id = isBass ? 'bass' : drumOf(n);
     if (!id){ if (take) say('THAT PAD HAS NO SOUND HERE. USE GROUP A, PADS 1 TO 9'); return; }
     if (!take || !playing){ if (!isBass && !playing && ui.sel !== id){ ui.sel = id; render(); } return; }   // stopped: a tap picks the sound to edit
     if (songOn()){ say('PADS IN WORKS ON THE BEAT, NOT THE SONG'); return; }
@@ -190,6 +204,8 @@
     cfg.live = false; save(); disarm(); setSound(); say('LIVE OFF'); paint();
   };
   A.lvSound = () => { cfg.sound = !cfg.sound; save(); setSound(); say(cfg.sound ? 'APP SOUND ON' : 'APP SOUND OFF WHILE LIVE'); paint(); };
+  const SENDS = {drums:'DRUMS', bass:'BASS'};
+  A.lvSend = v => { cfg[v] = !cfg[v]; save(); if (active()) silence(); say(`SENDING ${SENDS[v]} TO THE RIDDIM: ${cfg[v] ? 'ON' : 'OFF'}`); paint(); };
   A.lvPads = async () => {
     if (take){ disarm(); say('PADS IN OFF'); paint(); return; }
     if (!cfg.live || !RIDDIM.dev()) await turnOn();
@@ -208,7 +224,10 @@
     document.querySelectorAll('[data-act="lvSound"]').forEach(b => { b.disabled = !cfg.live; const s = cfg.sound || !cfg.live || !d; b.classList.toggle('on', s && cfg.live); b.setAttribute('aria-pressed', s); b.innerHTML = `<small>APP SOUND</small>${s ? 'ON' : 'OFF'}`; });
     document.querySelectorAll('[data-act="lvPads"]').forEach(b => { b.classList.toggle('lvrec', take); b.setAttribute('aria-pressed', take); b.innerHTML = `<small>PADS IN</small>${take ? '● ON' : 'OFF'}`; });
   }
-  on('render', paint);
+  let wasOn = false;
+  const _paint = paint;
+  paint = function(){ _paint(); const lv = cfg.live && !!RIDDIM.dev(); if (document.documentElement.classList.toggle('lvon', lv) !== wasOn){ wasOn = lv; fxShow(); } document.querySelectorAll('[data-act="lvSend"]').forEach(b => { const s = cfg[b.dataset.v]; b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); b.innerHTML = `<small>SEND ${SENDS[b.dataset.v]}</small>${s ? 'ON' : 'OFF'}`; }); };
+  on('render', () => paint());
   on('riddim', changed);
   on('riddimtake', () => { if (active()) silence(); if (take) disarm(); setTimeout(() => { setSound(); paint(); }, 0); });
 
@@ -216,11 +235,12 @@
     const btns = '<button class="btn cyc" data-act="live" aria-pressed="false"></button><button class="btn cyc" data-act="lvSound"></button><button class="btn cyc" data-act="lvPads"></button>';
     const grp = document.querySelector('#outPanel .ogrp');    // the TO THE RIDDIM box
     grp.insertAdjacentHTML('beforebegin', `<div class="ogrp"><h3>LIVE ON THE RIDDIM</h3><div class="row">${btns}</div><p class="note" id="lvMsg" role="status"></p>
-      <p class="note">LIVE plays this beat on the Riddim as you change it. PADS IN writes what you tap on the Riddim into the steps.</p></div>`);
+      <div class="row"><button class="btn cyc" data-act="lvSend" data-v="drums"></button><button class="btn cyc" data-act="lvSend" data-v="bass"></button><button class="btn" data-act="rdSetup">SETUP + SOUND CHECK</button></div>
+      <p class="note">LIVE plays this beat on the Riddim as you change it. PADS IN writes what you tap on the Riddim into the steps. Wrong sounds? Open SETUP + SOUND CHECK.</p></div>`);
     document.querySelector('.runbar .tempo').insertAdjacentHTML('beforebegin', `<div id="lvBar" role="group" aria-label="Riddim live">${btns}</div>`);
     const g = document.querySelector('#tab-guide section');
     if (g) g.insertAdjacentHTML('beforebegin', `<section><h2>LIVE ON THE RIDDIM</h2><p>Plug in the EP-40 by USB-C, press RIDDIM LIVE and press play. The beat plays on the Riddim's own sounds and every step you change is heard the next time the beat reaches it. Nothing is recorded on the Riddim, so leave it stopped. The buttons are at the top of a wide window, and on the OUT tab everywhere. Drums play group A: 1 kick, 2 snare, 3 closed hat, 4 open hat, 5 metal, 6 crash, 7 to 9 toms. The bass plays the pad you set to MIDI channel 2 (see SEND TO RIDDIM, FIRST-TIME SETUP). APP SOUND turns this app's own sound back on. Effects that repeat or move steps are heard on the Riddim; filters, distortion and echo are not.</p></section>
-      <section><h2>PADS IN</h2><p>With the beat looping, press PADS IN and tap the Riddim's pads in time. Each tap lands on the nearest step. Hits add up on every pass; click a step to take it out, or press ◄ at the top to undo the whole take. An empty beat gives you a click to play to. For bass, play the channel 2 pad in KEYS mode; notes move to the nearest one in the bass scale. While the beat is stopped, a tap on a drum pad picks that sound to edit.</p></section>`);
+      <section><h2>PADS IN</h2><p>With the beat looping, press PADS IN and tap the Riddim's pads in time. Each tap lands on the nearest step. Hits add up on every pass; click a step to take it out, or press ◄ at the top to undo the whole take. An empty beat gives you a click to play to. For bass, turn SEND DRUMS off on the OUT tab and APP SOUND on, then play the channel 2 pad in KEYS mode; notes move to the nearest one in the bass scale. KEYS on makes the Riddim play drum notes on the selected pad, so turn it off again before you turn SEND DRUMS back on. While the beat is stopped, a tap on a drum pad picks that sound to edit.</p></section>`);
     document.body.insertAdjacentHTML('beforeend', `<style>
       #lvBar{display:none}
       .wide #lvBar{display:flex;gap:6px;height:100%;flex:0 1 330px;min-width:0}
