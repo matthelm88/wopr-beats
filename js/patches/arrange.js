@@ -63,14 +63,14 @@
   const emptyB = n => ({n:Array(n).fill(null), g:Array(n).fill(1), a:Array(n).fill(0), s:Array(n).fill(0)});
   const sliceD = (d, n) => Object.fromEntries(IDS.map(id => [id, fit(d[id].slice(0, n), n)]));
   const rootAt = p => { const B = S.bass; return B && B.prog ? (B.prog[p % B.prog.length] || 0) : 0; };
-  const sig = () => { const t = JSON.stringify(S.main) + S.len + '|' + (S.bass ? S.bass.n.join(',') + S.bass.key : ''); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return String(h); };
+  const sig = () => { const t = JSON.stringify(S.main) + (S.poly ? JSON.stringify(S.poly) : '') + S.len + '|' + (S.bass ? S.bass.n.join(',') + S.bass.key : ''); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return String(h); };
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
   /* ---------- building the patterns ---------- */
   function genMain(){
     const B = S.bass, L = S.len, b = emptyB(L);
     if (B) ['n','g','a','s'].forEach(k => { for (let i = 0; i < L; i++){ const v = B[k][i]; if (k === 'n' ? has(v) : v !== undefined) b[k][i] = v; } });
-    return {len:L, d:clone(S.main), b, lock:false, desc:'YOUR BEAT AND BASS AS THEY ARE'};
+    return {len:L, d:clone(S.main), b, poly:S.poly ? clone(S.poly) : null, lock:false, desc:'YOUR BEAT AND BASS AS THEY ARE'};
   }
   function genIntro(MP){
     const c = chaos(), opts = INTRO[S.genre] || INTRO.bigbeat, o = wpick(opts.map((x, k) => [x, k ? 1 : 3]));
@@ -130,13 +130,19 @@
     }
     return {len:16, d, b, lock:false, desc:st.length > 1 ? `${st.length} STABS, LAST HIT ON STEP ${last + 1}` : 'ONE BIG HIT ON STEP 1'};
   }
+  /* a drum that a section took over unchanged keeps its own timing there (poly.js) */
+  function keepPoly(P, MP){
+    const ids = polyIds(MP.poly).filter(id => P.d[id].some(Boolean) && P.d[id].every((v, i) => v === MP.d[id][i]));
+    P.poly = ids.length ? Object.fromEntries(ids.map(id => [id, clone(MP.poly[id])])) : null;
+    return P;
+  }
   const GEN = {intro:genIntro, rise:genRise, finish:genFinish};
   function build(){
     if (!S.main) return;
     if (!S.song) S.song = {v:1, pat:{}, reps:{}, src:'', sc:''};
     const so = S.song, locked = k => so.pat[k] && so.pat[k].lock;
     if (!locked('main')) so.pat.main = genMain();
-    ['intro','rise','finish'].forEach(k => { if (!locked(k)) so.pat[k] = GEN[k](so.pat.main); });
+    ['intro','rise','finish'].forEach(k => { if (!locked(k)) so.pat[k] = keepPoly(GEN[k](so.pat.main), so.pat.main); });
     so.src = sig(); so.sc = S.bass ? S.bass.sc : '';
   }
 
@@ -150,7 +156,9 @@
     let start = 0;
     return SEC.map(sec => { const pk = PAT[sec], P = S.song.pat[pk], reps = repsOf(sec), e = {sec, pk, P, start, len:P.len, reps, steps:P.len * reps}; start += e.steps; return e; });
   }
-  window.songParts = () => S.song && S.song.pat && S.song.pat.main ? tl().map(e => ({name:SNAME[e.sec], pat:e.pk, P:e.P, reps:e.reps})) : [];   // for scenes.js
+  window.songParts = () => S.song && S.song.pat && S.song.pat.main ? written(tl()).map(e => ({name:SNAME[e.sec], pat:e.px ? `${e.pk} ${e.len}` : e.pk, P:e.P, reps:e.reps})) : [];   // for scenes.js
+  /* for MIDI and scenes: a section with its own timings is written out once at full length, as its loops run on through the repeats */
+  const written = T => T.map(e => e.P.poly ? Object.assign({}, e, {P:polyExpand(e.P, e.steps), len:e.steps, reps:1, px:true}) : e);
   const totalOf = T => T[T.length - 1].start + T[T.length - 1].steps;
 
   /* ---------- playback: PLAY SONG and LOOP borrow the normal clock ---------- */
@@ -165,8 +173,10 @@
     const e = T.find(x => pos >= x.start && pos < x.start + x.steps); if (!e) return;
     const j = (pos - e.start) % e.len, m = S.main, l = S.len, b = S.bass;
     sq.push({t, pos, sec:e.sec, j});
-    S.main = e.P.d; S.len = e.len; S.bass = b ? Object.assign({}, b, e.P.b) : b;   // play the section through the normal voices
+    const at = pos - e.start, flat = ui.mono || !!ui.poSolo;
+    S.main = e.P.poly ? polyView(e.P.d, e.P.poly, j, at, flat) : e.P.d; S.len = e.len; S.bass = b ? Object.assign({}, b, e.P.b) : b;   // play the section through the normal voices
     try { _ps(j, t); } finally { S.main = m; S.len = l; S.bass = b; }
+    if (e.P.poly && !flat) polyEvens(e.P.poly, at, t - polyLate(gstep % S.len) * stepDur());
   };
   function endSong(t){
     if (songPlay.ending) return;
@@ -273,7 +283,8 @@
     return s;
   }
   function songMidi(){
-    const T = tl(), total = totalOf(T), st = 24, dr = [], bs = [], B = S.bass;
+    const T = written(tl()), total = totalOf(T), st = 24, dr = [], bs = [], B = S.bass;
+    T.forEach(e => (e.P.px || []).forEach(x => { const tick = Math.round((e.start + x.at) * st), note = polyNote(x); dr.push({tick, on:1, note, vel:100}, {tick:tick + 12, on:0, note}); }));
     T.forEach(e => { for (let r = 0; r < e.reps; r++) for (let i = 0; i < e.len; i++){
       const tk = (e.start + r * e.len + i) * st, P = e.P;
       TRACKS.forEach(t => { if (!P.d[t.id][i]) return; const note = t.id === 'tom' ? TOM_NOTES[tomLevel(P.d.tom, i)] : t.note; dr.push({tick:tk, on:1, note, vel:100}, {tick:tk + 12, on:0, note}); });
@@ -386,7 +397,7 @@
     sroll(){
       const pk = PAT[ui.songSec], so = S.song; if (so.pat[pk].lock) return;
       if (pk === 'main'){ so.pat.main = genMain(); so.src = sig(); }
-      else so.pat[pk] = GEN[pk](so.pat.main);
+      else so.pat[pk] = keepPoly(GEN[pk](so.pat.main), so.pat.main);
       roll('sroll'); sRolled = 'sroll'; pushHistory(); render();
       say(pk === 'main' ? 'MAIN COPIED FROM THE BEAT · TAP BUILD TO REFIT THE REST' : `NEW ${PNAME[pk]} · ${so.pat[pk].desc}`);
     },
@@ -398,6 +409,7 @@
     scell(v, b){
       const P = S.song.pat[PAT[ui.songSec]], id = b.dataset.t, j = +v;
       P.d[id][j] = P.d[id][j] ? 0 : 1;
+      if (P.poly && P.poly[id]){ delete P.poly[id]; if (!polyIds(P.poly).length) P.poly = null; }   // edited by hand: what you see is what plays
       if (P.d[id][j]){ try { audio(); VOICE[id](AC.currentTime + .01); } catch(_){} }
       const msg = lockEdited(P); touchHistory(); render(); if (msg) say(`${PNAME[PAT[ui.songSec]]} LOCKED · YOUR EDITS STAY`);
     },

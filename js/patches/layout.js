@@ -9,8 +9,8 @@
    Loads last, after every other patch, and only rearranges what they built.
    All files share one global scope: anything defined in an earlier file can be used here. */
 (() => {
-  const BEAT = ['machine', 'steps', 'bass', 'po'];
-  const VIEWS = [['machine', 'PADS'], ['steps', 'GRID'], ['bass', 'BASS'], ['po', 'PO']];
+  const BEAT = ['machine', 'steps', 'bass', 'po', 'poly'];
+  const VIEWS = [['machine', 'PADS'], ['steps', 'GRID'], ['bass', 'BASS'], ['po', 'PO'], ['poly', 'POLY']];
   const isBeat = t => BEAT.includes(t);
 
   /* ---------- tabs ---------- */
@@ -89,7 +89,7 @@
 
   /* ---------- render hook ---------- */
   on('render', () => {
-    if (isBeat(ui.tab)) ui.lastBeat = ui.tab;
+    if (isBeat(ui.tab) && !(ui.wide && ui.tab === 'poly')) ui.lastBeat = ui.tab;
     $$('.navtabs .btn').forEach(b => b.classList.toggle('on', b.dataset.v === 'beat' ? isBeat(ui.tab) : b.dataset.v === ui.tab));
     $$('.bviews .btn').forEach(b => b.classList.toggle('on', b.dataset.v === ui.tab));
     renderOut();

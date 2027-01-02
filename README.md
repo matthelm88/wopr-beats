@@ -4,10 +4,13 @@ A drum-pattern generator for phone and computer, for the Pocket Operator PO-35, 
 
 **Open the app:** https://matthelm88.github.io/wopr-beats/
 
-The version number sits next to the title. The current version is V64.
+The version number sits next to the title. The current version is V67.
 
 ## What's new
 
+- **V67:** POLY, a new BEAT view for polyrhythm and polymeter. A drum can loop after its own number of steps (5 against the 16-step beat) or spread its hits evenly over the bar (3 against 4). One-tap starts, a die, and − / + for any drum. It plays live on the EP-40, and SEND TO RIDDIM, RIDDIM SCENES and the MIDI files write the whole cycle until everything starts together again.
+- **V66:** VIDEO, opened from SAMPLES: watch a video, mark the parts worth sampling with IN and OUT, trim them, and send them to SAMPLES or save them as WAV files. Opens a video from the device, or an Internet Archive link (its sound can be read after downloading the file).
+- **V65:** SAMPLES, a new page that puts your own sounds on the EP-40 over USB-C: open a folder, sort by kind or length, listen, drag sounds onto slots and from there onto pads, and delete what you don't need. It has its own key on a wide screen and sits under OUT on a phone.
 - **V64:** the black look has separate greys for the top and bottom plates, the body, the screen and the keys, so every part stands out. Its keys and dials have soft shadows and shading again, as in the light look.
 - **V63:** PERFORM has the whole page on a wide screen: big square effect pads on the left, mutes and solos with their own icons on the right. Effects, mutes, solos and PAD SHUFFLE follow one rule: they start at once and switch back at the end of the pattern. ALL OFF ends all of them together and replaces ALL BACK and PADS BACK. NEW MIX deals other shuffled pads.
 - **V62:** the bass OCT keys now move the bass on the EP-40 too: live, in SEND TO RIDDIM and in RIDDIM SCENES. Before, the app cancelled the change out on the way to the EP-40. PAD SHUFFLE now reaches pads in groups A, B, C and D; SHUFFLE INTO picks which groups.
@@ -40,13 +43,14 @@ The version number sits next to the title. The current version is V64.
 | `js/history.js` | Back/forward history | rarely |
 | `js/generate.js` | NEW BEAT, TWEAK, FILL, length changes | change how beats are rolled |
 | `js/moves.js` | Section moves, spices, ROLL A SONG | add or tune a move |
+| `js/poly.js` | Timing for drums on their own loop length or even spacing, and writing the whole cycle out | change how polymeter and polyrhythm play |
 | `js/sequencer.js` | Playback clock and playhead | change timing |
 | `js/perform.js` | PERFORM page punch-in effects | add or tune an effect |
 | `js/po.js` | PO VIEW helpers, build order, chain, copy text, MIDI | change the PO instructions |
 | `js/render.js` | Draws every screen | change what a screen shows |
 | `js/actions.js` | What each button does | change a button's behaviour |
 | `js/main.js` | Starts the app, loads patches | rarely |
-| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `fills.js` TOMS and CRASH lanes for fills, `stepview.js` GRID view of one pattern's drum and bass steps, `riddim.js` SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI, `live.js` LIVE ON RIDDIM: plays the running beat on an EP-40 over USB MIDI as you edit it, and lets its pads fill in steps, `liveplay.js` MUTES and PAD SHUFFLE on PERFORM, `scenes.js` RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list, `cloud.js` KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist, `wide.js` the computer layout: a computer window at least 1100 px wide, or an iPad held sideways, shows controls, drums, bass and effects side by side, and phones never see it, `icons.js` the line icons and the light / black key, `deck.js` the hardware look: display, knobs and the LOOK switch, `source.js` the rhythm's name on the display, `clear.js` CLEAR GRID at the top right of every page, `help.js` HELP behind the ?: search for a task and the buttons light up; its task list is at the top of the file, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
+| `js/patches/` | Add-on features (`save-file.js` EXPORT/LOAD, `bass.js` BASS tab, `arrange.js` SONG tab, `grooves.js` LIB tab: world groove library and CROSSBREED, `fills.js` TOMS and CRASH lanes for fills, `stepview.js` GRID view of one pattern's drum and bass steps, `riddim.js` SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI, `live.js` LIVE ON RIDDIM: plays the running beat on an EP-40 over USB MIDI as you edit it, and lets its pads fill in steps, `liveplay.js` MUTES and PAD SHUFFLE on PERFORM, `scenes.js` RIDDIM SCENES on the SONG and OUT tabs: writes the song into an EP-40 project file as patterns, scenes and a song list, `cloud.js` KEEP BEATS ON GITHUB on the OUT tab: saved beats also live in a secret gist, `wide.js` the computer layout: a computer window at least 1100 px wide, or an iPad held sideways, shows controls, drums, bass and effects side by side, and phones never see it, `icons.js` the line icons and the light / black key, `deck.js` the hardware look: display, knobs and the LOOK switch, `source.js` the rhythm's name on the display, `clear.js` CLEAR GRID at the top right of every page, `samples.js` SAMPLES: puts sounds on the EP-40 (a built file, its source is the Sample Deck project), `video.js` VIDEO: clips from a video, using `js/lib/mediabunny.js` (MPL 2.0) to read the sound, `help.js` HELP behind the ?: search for a task and the buttons light up; its task list is at the top of the file, `poly.js` the POLY view, `layout.js` the five-tab layout: BEAT with PADS · GRID · BASS · PO · POLY views, LIB, SONG, PERFORM, OUT) | add something new without touching the files above |
 
 All scripts share one global scope, so a later file can use anything an earlier file defines. The load order is the list of `<script>` tags at the bottom of `index.html`.
 
@@ -62,6 +66,6 @@ A patch can add button actions (`A.name = ...`), run after every redraw (`on('re
 
 Upload only the files that changed (GitHub: **Add file → Upload files**, drag them in, **Commit changes**). Keep the folder structure: files in `js/` go in the `js` folder.
 
-Each script tag ends in `?v=64`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=65`) and upload `index.html` too, so phones load the new files instead of old cached copies.
+Each script tag ends in `?v=67`. When you change any file, raise that number in `index.html` (all of them, for example to `?v=68`) and upload `index.html` too, so phones load the new files instead of old cached copies.
 
 After you commit, GitHub publishes the site by itself. The **Actions** tab shows a green tick when it's done. If the app still shows the old version after that, refresh the page.

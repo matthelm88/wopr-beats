@@ -42,6 +42,7 @@ const IC = {
   save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" />',
   beat:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
   lib:'<path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" />',
+  samples:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.600 3.900A2 2 0 0 0 7.930 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><circle cx="9.700" cy="15.300" r="1.700"/><path d="M11.400 15.300V9.800l3.600 1.200"/>',
   song:'<path d="M16 5H3" /><path d="M11 12H3" /><path d="M11 19H3" /><path d="M21 16V5" /><circle cx="18" cy="16" r="3" />',
   perform:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />',
   out:'<path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />',
@@ -59,6 +60,9 @@ const IC = {
   sun:'<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />',
   moon:'<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />',
   reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
+  poly:'<path d="M3 4v6"/><path d="M12 4v6"/><path d="M21 4v6"/><path d="M3 14v6"/><path d="M9 14v6"/><path d="M15 14v6"/><path d="M21 14v6"/>',
+  loop:'<path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" />',
+  even:'<path d="M3 5v14"/><path d="M21 5v14"/><path d="M9 9v6"/><path d="M15 9v6"/>',
   stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>'
 };
 const ICSVG = (n, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -101,9 +105,13 @@ function setTone(t){                                          // 'light' or 'bla
     ['#lvBar [data-act="live"]', () => ['live'], [.66], b => 'Riddim live: ' + (lost(b) ? 'not found' : isOn(b) ? 'on' : 'off'), b => lost(b) ? 'NOT FOUND' : ''],
     ['#lvBar [data-act="lvSound"]', b => [pressed(b) ? 'snd1' : 'snd0'], [.62], b => 'App sound: ' + (pressed(b) ? 'on' : 'off')],
     ['#lvBar [data-act="lvPads"]', () => ['padsin'], [.66], b => 'Pads in from the Riddim: ' + (pressed(b) ? 'on' : 'off')],
-    ...[['beat', 'beat', 'Beat'], ['lib', 'lib', 'Library'], ['song', 'song', 'Song'], ['perform', 'perform', 'Perform'], ['saved', 'out', 'Out: save, load and send']].map(([v, i, l]) => [`.navtabs [data-v="${v}"]`, () => [i], [.72], l]),
+    ...[['beat', 'beat', 'Beat'], ['lib', 'lib', 'Library'], ['song', 'song', 'Song'], ['perform', 'perform', 'Perform'], ['samples', 'samples', 'Samples: put your sounds on the Riddim'], ['saved', 'out', 'Out: save, load and send']].map(([v, i, l]) => [`.navtabs [data-v="${v}"]`, () => [i], [.72], l]),
     ...[['all', 'all', 'Show drums and bass'], ['drums', 'kit', 'Show drums'], ['bass', 'bass', 'Show bass']].map(([v, i, l]) => [`#wCtr [data-v="${v}"]`, () => [i], [.76], l]),
-    ...[['machine', 'pads', 'Pads'], ['steps', 'grid', 'Grid: every sound'], ['bass', 'bass', 'Bass'], ['po', 'po', 'Pocket Operator view']].map(([v, i, l]) => [`.bviews [data-v="${v}"]`, () => [i], [.74], l]),
+    ...[['machine', 'pads', 'Pads'], ['steps', 'grid', 'Grid: every sound'], ['bass', 'bass', 'Bass'], ['po', 'po', 'Pocket Operator view'], ['poly', 'poly', 'Poly: drums with their own timing']].map(([v, i, l]) => [`.bviews [data-v="${v}"]`, () => [i], [.74], l]),
+    ['#pyGo', () => ['poly'], [.66], 'Poly: drums with their own timing'],
+    ['#pyMode [data-v="loop"]', () => ['loop'], [.56], 'Loop at its own length'], ['#pyMode [data-v="even"]', () => ['even'], [.56], 'Spread evenly over the bar'],
+    ['#pyNum [data-v="-1"]', () => ['minus'], [.44], 'Fewer'], ['#pyNum [data-v="1"]', () => ['plus'], [.44], 'More'],
+    ['#pyRoll', () => ['die'], [.62], 'Roll a poly loop'], ['#pyOff', () => ['clr'], [.58], 'Turn every poly drum off'],
     ['.pages [data-act="follow"]', () => ['follow'], [.7], 'Follow the playing pattern'],
   ];
   const words = new WeakMap();                                // what a button said before its icon, for the classic look

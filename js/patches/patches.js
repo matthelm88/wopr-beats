@@ -9,6 +9,7 @@ const PATCHES = [
   'grooves.js',          // LIB tab: world groove library, CROSSBREED into dance styles, triplet feel, ghost notes
   'fills.js',            // TOMS and CRASH lanes: fills move snare hits onto the toms and land on a crash
   'stepview.js',         // FULL VIEW: one pattern's drum and bass steps on a page of their own
+  'poly.js',             // POLY: a drum loops at its own length (polymeter) or spreads evenly over the bar (polyrhythm); the timing is in js/poly.js
   'layout.js',           // five tabs: BEAT (PADS · GRID · BASS · PO views), LIB, SONG, PERFORM, OUT; STYLE and KIT menus; ? guide
   'riddim.js',           // SEND TO RIDDIM on the OUT tab: records the beat and bass into an EP-40 over USB MIDI
   'live.js',             // LIVE ON RIDDIM: the running beat plays on the EP-40 as you edit it, and its pads can fill in steps
@@ -20,6 +21,8 @@ const PATCHES = [
   'deck.js',             // the hardware look: display, knobs and the LOOK switch on the OUT tab (css/deck.css)
   'source.js',           // names the rhythm on the display: category, genre, rhythm and version
   'clear.js',            // CLEAR GRID at the top right of every page: an empty beat to fill in by hand
+  'samples.js',          // SAMPLES: opens a folder of sounds and puts them into the EP-40's slots and onto its pads (built from the Sample Deck source)
+  'video.js',            // VIDEO: mark parts of a video and get them as WAV clips, for SAMPLES or as files (loads js/lib/mediabunny.js when needed)
   'help.js',             // HELP behind the ?: search for a task and the buttons to press light up
   // 'example-patch.js',
 ];

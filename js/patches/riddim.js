@@ -15,7 +15,7 @@
   let picked = false;                                         // true once you choose a device from the menu yourself
   const dev = () => { const d = midi && midi.outputs.get(outId); return d && d.state !== 'disconnected' ? d : null; };
   const hasBass = () => !!(S.bass && S.bass.n && S.bass.n.length === S.len && S.bass.n.some(x => x !== null && x !== undefined));
-  const bars = () => S.len / 16;
+  const bars = () => polyOutLen() / 16;                          // a drum with its own timing: the whole cycle (poly.js)
   const el = id => document.getElementById(id);
   const msg = t => { el('rdMsg').textContent = '> ' + t; };
 
@@ -35,13 +35,13 @@
   const baseOf = () => 28 + ((S.bass.key - 4 + 12) % 12) + 12 * (S.bass.oct || 0);   // same root as bass.js
   function bassNotes(){
     if (!hasBass()) return [];
-    const B = S.bass, ev = [], b = baseOf() + bassShift();
-    for (let i = 0; i < S.len; i++){
+    const X = polyOut(), B = X.b, len = X.len, ev = [], b = baseOf() + bassShift();
+    for (let i = 0; i < len; i++){
       const o = B.n[i]; if (o === null || o === undefined) continue;
       let end = i + Math.max(.25, (B.g[i] || 1) * .9);        // stop just before the next note: one voice
-      for (let j = i + 1; j < Math.min(S.len, Math.ceil(end)); j++) if (B.n[j] !== null && B.n[j] !== undefined){ end = j - .05; break; }
+      for (let j = i + 1; j < Math.min(len, Math.ceil(end)); j++) if (B.n[j] !== null && B.n[j] !== undefined){ end = j - .05; break; }
       const n = Math.max(0, Math.min(127, b + o)), v = B.a[i] > 0 ? 120 : B.a[i] < 0 ? 50 : 96;
-      ev.push([i, [0x90 + BCH, n, v]], [Math.min(end, S.len - .05), [0x80 + BCH, n, 0]]);
+      ev.push([i, [0x90 + BCH, n, v]], [Math.min(end, len - .05), [0x80 + BCH, n, 0]]);
     }
     return ev;
   }
@@ -66,7 +66,7 @@
   function begin(p){
     const d = dev(); if (!d) return;
     emit('riddimtake');                                       // live play steps aside while a recording runs
-    const step = 60000 / S.tempo / 4, ck = step / 6, len = S.len * step;
+    const step = 60000 / S.tempo / 4, ck = step / 6, len = polyOutLen() * step;
     if (!run){
       if (playing) stop();
       run = {d, t0:performance.now() + 200, c:0, held:new Set(), len, step};
@@ -76,6 +76,13 @@
     r.ev = notesFor(p); r.part = p; r.e = 0;
     r.pass = Math.max(0, Math.ceil((now + LOOK + 30 - r.t0) / len));            // join at the next loop start
     r.rec = r.t0 + Math.ceil((now + 4000 + 5 * step * 4 - r.t0) / len) * len;   // when the take starts
+    if (S.poly){                                              // a cycle can last a minute, so join in the middle and start the take on the next bar: one full turn from anywhere catches it all
+      const bar = step * 16, soon = now + LOOK + 30;
+      r.pass = Math.max(0, Math.floor((soon - r.t0) / len));
+      r.e = r.ev.findIndex(([k]) => r.t0 + r.pass * len + k * step + 3 >= soon);
+      if (r.e < 0){ r.e = 0; r.pass++; }
+      r.rec = r.t0 + Math.ceil((now + 4000 + 5 * step * 4 - r.t0) / bar) * bar;
+    }
     ticker(() => {
       if (run !== r) return;
       const t = performance.now(), lim = t + LOOK;
@@ -100,7 +107,7 @@
     if (ask) el('rdAsk').querySelectorAll('[data-both]').forEach(b => { b.hidden = run.part !== 'both'; });
   }
   function cues(r, b){                                        // b: beats from the start of the take
-    const L = S.len / 4;
+    const L = polyOutLen() / 4;
     if (b < -5) cue('', 'GET READY', 'Put your finger on RECORD on the Riddim. Don\'t press it yet.', 0);
     else if (b < -1) cue('', String(Math.ceil(-b - 1)), 'Get ready to hold RECORD', 0);
     else if (b < L + 2) cue('hold', 'HOLD RECORD', 'Keep holding until this changes', (b + 1) / (L + 3));
@@ -121,6 +128,9 @@
     const g = part === 'both' ? 'group A, then group B' : part === 'bass' ? 'group B' : 'group A';
     el('rdDo').textContent = `On the Riddim, press ${g}. ` + (n === 1 ? 'A new pattern is already 1 bar.' : `Hold RECORD and press + until it says ${n}.`) + (part === 'both' ? ' Set the length in each one.' : '')
       + (part === 'bass' ? ' Then tap pad 1 and press KEYS.' : '') + (Math.round(S.swing) === 67 ? ' This beat is triplets: press TIMING and turn X to 1/8T first.' : '');
+    const ev = polyIds(S.poly).some(id => S.poly[id].m === 'even'), sec = Math.round((polyOutLen() + 12) * stepDur());
+    if (S.poly && part !== 'bass') el('rdDo').textContent += (ev ? ' Press TIMING, then +, for FREE TIME, or the Riddim pulls the in-between hits onto its steps.' : Math.round(S.swing) === 67 ? '' : ' Press TIMING and turn X to 1/16.')
+      + (sec > 20 ? ` You will hold RECORD for ${sec} seconds. RIDDIM SCENES on the OUT tab puts it in without recording.` : '') + (polyCut() ? ' ' + polyCut() : '');
     el('rdBassSet').hidden = part === 'drums'; el('rdOct').textContent = cfg.oct > 0 ? '+' + cfg.oct : String(cfg.oct);
   }
   const isRid = x => /riddim|ep.?40/i.test(x.name), there = m => [...m.values()].filter(x => x.state !== 'disconnected');

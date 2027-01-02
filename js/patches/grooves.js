@@ -807,19 +807,20 @@
 
   /* MIDI: ghosts softer, triplet feel placed on the triplets */
   midiBytes = function(){
-    const st = 24, ev = [], tri = S.swing === TRI;
-    for (let i = 0; i < S.len; i++) TRACKS.forEach(tr => {
-      const v = S.main[tr.id][i]; if (!v) return;
+    const st = 24, ev = [], tri = S.swing === TRI, X = polyOut();   // poly.js: the whole cycle when a drum has its own timing
+    for (let i = 0; i < X.len; i++) TRACKS.forEach(tr => {
+      const v = X.d[tr.id][i]; if (!v) return;
       const tk = i * st + (tri ? Math.round(TRI_OFF[i % 4] * st) : 0);
-      const note = tr.id === 'tom' ? TOM_NOTES[tomLevel(S.main.tom, i)] : tr.note;   // toms: high, mid, low tom notes
+      const note = tr.id === 'tom' ? TOM_NOTES[tomLevel(X.d.tom, i)] : tr.note;   // toms: high, mid, low tom notes
       ev.push({tick:tk, on:1, note, vel:v < 1 ? 45 : 100}, {tick:tk + 12, on:0, note});
     });
+    X.px.forEach(e => { const tk = Math.round(e.at * st), note = polyNote(e); ev.push({tick:tk, on:1, note, vel:e.v < 1 ? 45 : 100}, {tick:tk + 12, on:0, note}); });
     ev.sort((a, b) => a.tick - b.tick || a.on - b.on);
     const mpq = Math.round(60000000 / S.tempo);
     const trk = [0, 0xFF, 0x51, 3, (mpq >> 16) & 255, (mpq >> 8) & 255, mpq & 255];
     let last = 0;
     ev.forEach(e => { trk.push(...vlq(e.tick - last), e.on ? 0x99 : 0x89, e.note, e.on ? e.vel : 0); last = e.tick; });
-    trk.push(...vlq(Math.max(0, S.len * st - last)), 0xFF, 0x2F, 0);
+    trk.push(...vlq(Math.max(0, X.len * st - last)), 0xFF, 0x2F, 0);
     const n = trk.length;
     return new Uint8Array([0x4D,0x54,0x68,0x64, 0,0,0,6, 0,0, 0,1, 0,96, 0x4D,0x54,0x72,0x6B, (n>>>24)&255,(n>>16)&255,(n>>8)&255,n&255, ...trk]);
   };

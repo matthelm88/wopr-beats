@@ -18,7 +18,7 @@ function playEvent(e, t){
   try {
     if (e.voice){ if (heard(e.voice) && !shutOut(e.voice)) VOICE[e.voice](t); }
     else if (e.noise) noiseHit(t);
-    else { playStep(e.idx, t); vq.push({t, idx:e.idx}); }
+    else { const pos = polyPlay(e.idx, t, e.sw); vq.push({t, idx:e.idx, pos}); }   // poly.js: drums with their own timing
   } finally { fxPm = 1; fxLv = 1; fxBs = 0; fxTom = null; fxOnly = null; fxCh = 1; fxFlip = null; }
 }
 function playStep(idx, t){

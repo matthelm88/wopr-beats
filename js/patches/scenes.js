@@ -94,6 +94,7 @@
       const pad = t.id === 'tom' ? TOMPAD[TOM_NOTES[tomLevel(P.d.tom, i)]] : DRUM[t.id];
       if (pad) ev.push({at:Math.round((i + late(i)) * TICK), pad:padNo(pad), note:60, vel:v < 1 ? 45 : 100, dur:TICK});
     });
+    (P.px || []).forEach(x => ev.push({at:Math.round(x.at * TICK), pad:padNo(x.id === 'tom' ? TOMPAD[polyNote(x)] : DRUM[x.id]), note:60, vel:x.v < 1 ? 45 : 100, dur:TICK}));   // even hits between the steps (poly.js)
     return ev;
   }
   function bass(P){                                           // same notes, octave and lengths as riddim.js sends
@@ -193,7 +194,7 @@
   /* ---------- screen ---------- */
   const el = id => document.getElementById(id);
   const say = t => { el('scMsg').textContent = '> ' + t; };
-  const beatPart = () => ({name:GENRES[S.genre].name, pat:'beat', reps:1, P:{len:S.len, d:S.main, b:S.bass && S.bass.n && S.bass.n.length === S.len ? S.bass : null}});
+  const beatPart = () => ({name:GENRES[S.genre].name, pat:'beat', reps:1, P:polyOut()});   // poly.js: the whole cycle when a drum has its own timing
   const tempoOf = () => { const d = get('settings').data; return Math.round(new DataView(d.buffer, d.byteOffset).getFloat32(4, true) * 10) / 10; };
   function draw(){
     const parts = songParts(), n = parts.length;
@@ -226,7 +227,7 @@
   A.scClose = () => { el('scPanel').hidden = true; };
   A.scOpen = () => el('scFile').click();
   A.scSong = () => tryAdd(songParts());
-  A.scBeat = () => tryAdd([beatPart()]);
+  A.scBeat = () => { if (pj && polyCut()) pj.notes.add(polyCut()); tryAdd([beatPart()]); };
   A.scSave = async () => {
     try {
       const url = URL.createObjectURL(await build()), a = document.createElement('a');
